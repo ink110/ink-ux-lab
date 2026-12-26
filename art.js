@@ -113,9 +113,10 @@ export const colors = [
   ['#ffe3eb', '#f13f72', '#ffb0c7'],
 ]
 colors.push(
-  ...[0, 3, 2, 5, 1, 4, 2, 0, 1, 3, 5, 4, 0, 2, 3, 1, 4, 5, 0, 1, 2, 3, 5, 0, 2].map(
-    (n) => colors[n],
-  ),
+  ...[
+    0, 3, 2, 5, 1, 4, 2, 0, 1, 3, 5, 4, 0, 2, 3, 1, 4, 5, 0, 1, 2, 3, 5, 0, 2, 0, 1, 2, 3, 5, 1, 0,
+    2, 1, 0, 1, 3, 2,
+  ].map((n) => colors[n]),
 )
 export function poster(i) {
   const [bg, c, m] = colors[i]
@@ -510,6 +511,149 @@ export function poster(i) {
       panel(166, 65, 49, 78, 0, '', white) +
       panel(222, 41, 49, 102, 0, '', c) +
       line('M117 80 199 34 177 33M199 34l-6 21', c, 5),
+
+    () =>
+      panel(102, 39, 139, 92, -8, bars(3)) +
+      panel(195, 62, 81, 75, 9, label('?', 25, 56, 52, white), c) +
+      line('M211 132l-7 13 25-10', c, 6),
+    () =>
+      panel(
+        104,
+        36,
+        158,
+        113,
+        -5,
+        seq(3, (k) => rect(16, 17 + 30 * k, 116 - 30 * k, 19, [c, m, bg][k])),
+      ) + line('M252 124V58l-16 18m16-18 16 18', black, 6),
+    () =>
+      panel(
+        107,
+        33,
+        165,
+        116,
+        5,
+        seq(4, (k) => line(`M${28 + k * 37} 10v96`, bg, 3)) +
+          seq(3, (k) => rect(13 + k * 30, 15 + k * 31, 68 + 10 * k, 18, k === 1 ? m : c)),
+      ) + cursor(223, 102),
+    () =>
+      panel(101, 40, 129, 73, -8, bars(2)) +
+      panel(
+        157,
+        83,
+        118,
+        62,
+        6,
+        seq(3, (k) => dot(30 + k * 29, 31, 7, white)),
+        c,
+      ) +
+      check(112, 99, 2.3),
+    () =>
+      seq(3, (k) =>
+        panel(
+          104 + k * 14,
+          34 + k * 39,
+          139,
+          31,
+          -5,
+          dot(17, 15, 8, k === 1 ? m : c) + rect(36, 10, 88 - k * 9, 11, bg),
+        ),
+      ) + lens(245, 92, 24),
+    () =>
+      dot(187, 98, 56, white) +
+      dot(187, 98, 44, m) +
+      dot(187, 98, 36, white) +
+      rect(170, 25, 34, 12, c) +
+      line('M187 36v10M187 68v30l22 14', c, 7) +
+      check(221, 105, 2.2),
+    () =>
+      panel(
+        110,
+        35,
+        161,
+        114,
+        -5,
+        rect(80, 0, 81, 114, black, 8) + label('A', 17, 84, 71, c) + label('a', 100, 83, 66, white),
+      ),
+    () =>
+      panel(
+        93,
+        56,
+        191,
+        77,
+        0,
+        label('Aa', 22, 57, 52, c) + rect(94, 25, 72, 10, m) + rect(94, 43, 46, 10, bg),
+      ) + line('M109 31v14m0-7h156m0-7v14M109 143v14m0-7h156m0-7v14', c, 3),
+    () =>
+      seq(4, (j) =>
+        panel(
+          125 + (j % 2) * 68,
+          29 + Math.floor(j / 2) * 68,
+          57,
+          57,
+          j === 1 ? 13 : 0,
+          j === 1 ? cross(29, 29, white) : rect(11, 12, 34, 32, m),
+          j === 1 ? c : white,
+        ),
+      ) + cursor(221, 84),
+    () =>
+      panel(
+        119,
+        33,
+        147,
+        119,
+        6,
+        seq(
+          3,
+          (k) => check(14, 17 + 31 * k, 1.15) + rect(50, 20 + k * 31, 77 - 15 * k, 12, k ? m : c),
+        ),
+      ),
+    () =>
+      panel(
+        103,
+        40,
+        174,
+        108,
+        -4,
+        rect(13, 15, 63, 80, bg) +
+          rect(95, 15, 66, 80, m) +
+          dot(46, 55, 20, c) +
+          dot(127, 55, 20, white),
+      ) +
+      line('M189 23V159', black, 3) +
+      dot(189, 92, 13, black) +
+      line('M181 92h16', white, 3),
+    () =>
+      panel(
+        111,
+        36,
+        157,
+        110,
+        -6,
+        seq(
+          3,
+          (k) =>
+            dot(22, 24 + 31 * k, 10, m) +
+            seq(3, (j) =>
+              (k + j) % 3
+                ? check(50 + 34 * j, 16 + 30 * k, 1)
+                : rect(50 + 34 * j, 16 + 30 * k, 18, 18, bg),
+            ),
+        ),
+      ),
+    () =>
+      line('M114 117l66-61 84 66', c, 6, 'stroke-dasharray="8 6"') +
+      seq(3, (k) =>
+        panel(
+          93 + 74 * k,
+          k === 1 ? 34 : 91,
+          48,
+          48,
+          k * 6 - 6,
+          dot(24, 24, 12, k === 1 ? white : c),
+          k === 1 ? c : white,
+        ),
+      ) +
+      cursor(200, 70),
   ]
   return `<svg viewBox="0 0 380 184" aria-hidden="true" class="art"><defs><pattern id="dot${i}" width="14" height="14" patternUnits="userSpaceOnUse">${dot(2, 2, 1, c)}</pattern></defs>${rect(0, 0, 380, 184, 'url(#dot' + i + ')', 0, 'opacity=".16"')}
  ${cross(68, 127, c)}${cross(301, 61, c)}<g class="mini">${ill[i]()}</g></svg>`

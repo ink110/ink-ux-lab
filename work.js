@@ -1,6 +1,7 @@
+import { progressFile } from './progress-file.js'
 import { labs } from './content.js?v=2'
-import { workCopy, outlines, guides } from './work-content.js'
-import { icon, poster, colors } from './art.js?v=2'
+import { workCopy, outlines, guides } from './work-content.js?v=3'
+import { icon, poster, colors } from './art.js?v=3'
 const esc = (s) =>
   String(s)
     .replaceAll('&', '&amp;')
@@ -15,24 +16,8 @@ export function showWork(main, id, t, copy, toast) {
   const en = t(false, true)
   const tr = (r, k = 0) => r[k + Number(en)]
   const index = workCopy.findIndex((x) => x[0] === id)
-  if (index < 0) {
-    main.innerHTML = `<section class="page wrap work"><div class="pagehead"><div class="eyebrow"><i></i>UX AT WORK</div><h1>${t('工作实战', 'Workshops')}</h1><p>${t('从手头的难题开始。先看完整示例，再换成自己的材料，带走一份能用的工作成果。', 'Start with a worked example, replace the sample inputs and export your own deliverable.')}</p></div>${[
-      0, 4,
-    ]
-      .map(
-        (start, k) =>
-          `<h2>${k ? t('汇报与成长', 'Presentations & growth') : t('研究与判断', 'Research & critique')}</h2><div class="cards">${workCopy
-            .slice(start, k ? 7 : 4)
-            .map((w, j) => {
-              const i = start + j,
-                art = 24 + i
-              return `<article class="labcard" style="--bg:${colors[art][0]};--color:${colors[art][1]}"><a href="#work/${w[0]}"><div class="poster"><small>W. ${no(i)}</small>${poster(art)}</div><div class="summary"><h3>${tr(w, 3)}${icon('out', 18)}</h3><p>${tr(w, 5)}</p><div class="metadata">${tr(w, 1)}<span>${i >= 4 ? 'PPTX + Markdown' : 'Markdown'}</span></div></div></a></article>`
-            })
-            .join('')}</div>`,
-      )
-      .join('')}</section>`
-    return
-  }
+  if (index < 0) return catalogue(main, t, tr)
+  if (guides[id].format) return openKit(main, workCopy[index], index, guides[id], t, copy, toast)
   const w = workCopy[index],
     title = tr(w, 1),
     deck = outlines[id]
@@ -294,6 +279,7 @@ export function showWork(main, id, t, copy, toast) {
       (d.example ? { values: labels.map(() => ''), step: 0, example: false, variant: 1 } : sample())
     drafts.set(key, d)
   }
+  let filePanel
   function layout() {
     const open = main.querySelector('.method')?.open
     const mobile = window.matchMedia('(max-width:865px)').matches
@@ -310,6 +296,47 @@ export function showWork(main, id, t, copy, toast) {
  ${deck ? `<button class="btn blue" data-cmd="ppt">${icon('download', 16)}${t('导出 6 页 PPTX', 'Export 6 slides')}</button>` : ''}</div>
  <div class="hint">${t('方法参考', 'Reading')} · ${tr(w, 7)}</div></div></div><p class="hint">${t('所有输入仅在浏览器内处理。请先导出再刷新，切换语言使用独立草稿。', 'Inputs stay in this browser. Export before refreshing. Each language has its own draft.')}</p></section>`
     refresh()
+    const writer = main.querySelector('.writer')
+    if (filePanel) writer.insertBefore(filePanel, writer.children[2])
+    else
+      filePanel = progressFile(
+        main,
+        id,
+        t,
+        toast,
+        () => ({ example: d.example, data: d }),
+        (content, example) => {
+          if (
+            !Array.isArray(content.values) ||
+            content.values.length !== labels.length ||
+            content.values.some((x) => typeof x !== 'string' || x.length > 2000)
+          )
+            throw Error()
+          const previous = d
+          const other = key + (example ? 'sample' : 'draft'),
+            backup = drafts.get(other)
+          if (example !== d.example) switchDraft()
+          d = {
+            example,
+            edited: true,
+            values: content.values,
+            step:
+              deck && Number.isInteger(content.step) && content.step >= 0 && content.step < 6
+                ? content.step
+                : 0,
+            variant: content.variant === 0 ? 0 : 1,
+          }
+          drafts.set(key, d)
+          layout()
+          return () => {
+            d = previous
+            drafts.set(key, d)
+            if (backup) drafts.set(other, backup)
+            else drafts.delete(other)
+            layout()
+          }
+        },
+      )
     if (id === 'critique') visual()
     if (deck) {
       const chooser = main.querySelector('.attach input')
@@ -666,4 +693,41 @@ async function exportSlides(title, deck, values, example, id, t, tr, images = []
     page.addNotes(tr(s, 2))
   })
   await ppt.writeFile({ fileName: 'ink-' + id + '.pptx', compression: true })
+}
+
+import { groupsAtWork } from './tool-content.js'
+import { openKit } from './tools.js'
+let group = 0
+function catalogue(main, t, tr) {
+  main.innerHTML = `<section class="page wrap work"><div class="pagehead"><div class="eyebrow"><i></i>UX AT WORK</div><h1>${t('工作实战', 'Workshops')} <sup>20</sup></h1><p>${t('先试用示例，再换成自己的材料。做完直接导出，没做完可保存进度。', 'Start with an example, add your own material and export a working document.')}</p></div>
+ <div class="kit-tabs">${[['全部工具', 'All tools'], ...groupsAtWork].map((g, i) => `<button data-group="${i}" aria-pressed="${i === group}">${tr(g)}</button>`).join('')}</div><div id="shelves"></div></section>`
+  function show() {
+    main.querySelector('#shelves').innerHTML = groupsAtWork
+      .map((g, j) =>
+        group && group !== j + 1
+          ? ''
+          : `<h2>${tr(g)}</h2><div class="cards">${g[2]
+              .split(' ')
+              .map((id) => {
+                const i = workCopy.findIndex((x) => x[0] === id),
+                  w = workCopy[i],
+                  art = 24 + i,
+                  fmt = guides[id].format
+                return `<article class="labcard" style="--bg:${colors[art][0]};--color:${colors[art][1]}"><a href="#work/${id}"><div class="poster"><small>W. ${no(i)}</small>${poster(art)}</div><div class="summary"><h3>${tr(w, 3)}${icon('out', 18)}</h3><p>${tr(w, 5)}</p><div class="metadata">${tr(w, 1)}<span>${outlines[id] ? 'PPTX + MD' : !fmt || fmt === 'MD' ? 'Markdown' : fmt + ' + MD'}</span></div></div></a></article>`
+              })
+              .join('')}</div>`,
+      )
+      .join('')
+  }
+  main.querySelectorAll('[data-group]').forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        group = i
+        main
+          .querySelectorAll('[data-group]')
+          .forEach((x, k) => x.setAttribute('aria-pressed', i === k))
+        show()
+      }),
+  )
+  show()
 }

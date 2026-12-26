@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         page.set_default_timeout(8000)
         page.goto(url+'?lang='+lang+'#work')
         find=page.locator
-        expect(find('.labcard')).to_have_count(7)
+        expect(find('.labcard')).to_have_count(20)
         for tool in ('competition','research','funnel','critique','promotion','annual','upgrade'):
             page.goto(url+'?lang='+lang+'#work/'+tool)
             expect(find('.writer')).to_be_visible()
@@ -36,7 +36,7 @@ with sync_playwright() as pw:
                 find('[data-cmd=variant]').first.click()
                 expect(find('.v0')).to_be_visible()
                 find('[data-field-id="0"]').fill('Keep this observation')
-                find('input[type=file]').set_input_files('assets/preview.png')
+                find('#visual input[type=file]').set_input_files('assets/preview.png')
                 expect(find('#visual img')).to_be_visible()
                 expect(find('[data-field-id="0"]')).to_have_value('Keep this observation')
             if tool in ('promotion','annual','upgrade'):

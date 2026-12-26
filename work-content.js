@@ -390,3 +390,14 @@ export const guides = {
     ],
   },
 }
+
+import { kits } from './tool-content.js'
+for (const kit of kits) {
+  workCopy.push(kit.slice(0, 9))
+  const en = kit[12].split('|')
+  guides[kit[0]] = {
+    lab: kit[9],
+    format: kit[10],
+    steps: kit[11].split('|').map((x, i) => [x, en[i]]),
+  }
+}

@@ -2,8 +2,8 @@
 
 <h1 align="center">Ink UX Lab · 设计决策实验室</h1>
 
-<p align="center">24 个 B 端与 C 端交互实验 · 7 个工作实战工具 · 48 张知识卡 · 72 项评审清单</p>
-<p align="center">Compare UX decisions in 24 interactive labs. Turn research, design critiques and review notes into usable deliverables in 7 workshops.</p>
+<p align="center">24 个 B 端与 C 端交互实验 · 20 个工作实战工具 · 48 张知识卡 · 72 项评审清单</p>
+<p align="center">Compare UX decisions in 24 interactive labs. Turn research, design critiques and review notes into usable deliverables in 20 workshops.</p>
 <p align="center">
   <a href="https://ink110.github.io/ink-ux-lab/?lang=zh"><b>中文体验</b></a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/?lang=en"><b>Try in English</b></a> &nbsp;·&nbsp;
@@ -18,23 +18,34 @@
 
 ## 今天要交付什么？
 
-**浏览人数从 1,000 涨到 1,200，为什么付款人数反而少了？** 打开 [数据分析](https://ink110.github.io/ink-ux-lab/#work/funnel)，对照两期人数和每一步的分母。把本期付款人数从 288 改到 360，再看哪个环节还需要排查。
+**评审通过后，开发问“提交超时怎么办？”** 打开 [异常状态清单](https://ink110.github.io/ink-ux-lab/#work/states)，选中「编辑与提交」。把超时后的查单与重试规则改成项目约定，核验后勾选，再把 CSV 交给研发和测试。
 
-[![工作实战，包含研究分析、视觉评审与三类工作汇报](assets/workshops.png)](https://ink110.github.io/ink-ux-lab/#work)
+[![工作实战工具目录节选](assets/workshops.png)](https://ink110.github.io/ink-ux-lab/#work)
 
-| 工作场景 | 动手练习 | 可带走的成果 |
+| 工作阶段 | 选择工具 | 直接产出 |
 | --- | --- | --- |
-| [竞品分析](https://ink110.github.io/ink-ux-lab/#work/competition) | 受限电脑能否加入视频会议？两款产品各走一遍失败路径 | 任务对比矩阵、建议与验证计划 |
-| [数据分析](https://ink110.github.io/ink-ux-lab/#work/funnel) | 修改两期三步漏斗，区分流失人数和转化率变化 | 漏斗计算、排查顺序和待证假设 |
-| [市场调研](https://ink110.github.io/ink-ux-lab/#work/research) | 要不要做跨店排班？分别找店长、员工和付费者核实 | 市场细分、招募方案与访谈提纲 |
-| [视觉审美](https://ink110.github.io/ink-ux-lab/#work/critique) | 对比两版车票或打开自己的设计稿，说清视觉线索如何影响阅读 | 层级、节奏、色彩和风格评语 |
-| [产品升级汇报](https://ink110.github.io/ink-ux-lab/#work/upgrade) | 旧版哪里出错？新方案的代价是什么？是否扩大试点？ | 改版决策 PPTX |
-| [年度工作总结](https://ink110.github.io/ink-ux-lab/#work/annual) | 从全年项目中挑出主线，呈现目标差距和下一步 | 年度复盘 PPTX |
-| [晋升答辩](https://ink110.github.io/ink-ux-lab/#work/promotion) | 对照职级要求，区分团队结果、本人决策和他人复用 | 个人贡献 PPTX |
+| 需求与协作 | [需求澄清](https://ink110.github.io/ink-ux-lab/#work/brief) · [优先级](https://ink110.github.io/ink-ux-lab/#work/priority) · [变更排期](https://ink110.github.io/ink-ux-lab/#work/schedule) · [评审纪要](https://ink110.github.io/ink-ux-lab/#work/decisions) | 追问消息、容量试排、交付日变化、决策记录 |
+| 研究与判断 | [竞品分析](https://ink110.github.io/ink-ux-lab/#work/competition) · [市场调研](https://ink110.github.io/ink-ux-lab/#work/research) · [客服反馈归类](https://ink110.github.io/ink-ux-lab/#work/voices) · [可用性测试](https://ink110.github.io/ink-ux-lab/#work/usability) | 对比矩阵、访谈提纲、主题命中明细、独立完成率与中位用时 |
+| 界面与规范 | [视觉审美](https://ink110.github.io/ink-ux-lab/#work/critique) · [文字对比度](https://ink110.github.io/ink-ux-lab/#work/contrast) · [多语言适配](https://ink110.github.io/ink-ux-lab/#work/fit) · [组件复用盘点](https://ink110.github.io/ink-ux-lab/#work/system) | 视觉评语、CSS 配色、截断清单、可替换实例数 |
+| 交付与验收 | [异常状态清单](https://ink110.github.io/ink-ux-lab/#work/states) · [设计还原走查](https://ink110.github.io/ink-ux-lab/#work/compare) · [角色权限矩阵](https://ink110.github.io/ink-ux-lab/#work/roles) · [埋点方案](https://ink110.github.io/ink-ux-lab/#work/events) | 验收用例、编号标注图、权限约定、事件字典 |
+| 复盘与汇报 | [数据分析](https://ink110.github.io/ink-ux-lab/#work/funnel) · [产品升级汇报](https://ink110.github.io/ink-ux-lab/#work/upgrade) · [年度工作总结](https://ink110.github.io/ink-ux-lab/#work/annual) · [晋升答辩](https://ink110.github.io/ink-ux-lab/#work/promotion) | 两期漏斗分析与三种可编辑 PPTX |
 
-打开「怎么做 · 三步练习」查看方法，并进入配套实验。七项工具都提供示例、空白草稿、实时预览和 Markdown 导出。三种汇报各有六页，可逐页添加配图。导出的标题和正文能在 PowerPoint 中继续编辑，演讲者备注保留每页要回答的问题。
+**试试设计还原走查**　[打开示例](https://ink110.github.io/ink-ux-lab/#work/compare)，沿图左右拖动分割线，看看确认按钮的间距、颜色和圆角发生了什么变化。点按图片放置编号，写下期望和实际表现，分别下载 PNG 图与 Markdown 问题单。
 
-**English** · [Try the workshops](https://ink110.github.io/ink-ux-lab/?lang=en#work) for competitive analysis, funnels, market research, visual critique, product updates, annual reviews and promotion cases. Export Markdown or make an editable six-slide deck in one of the three presentation workshops.
+[![本地截图对照、位置标注与验收记录](assets/compare.png)](https://ink110.github.io/ink-ux-lab/#work/compare)
+
+**再回来继续做**　每项工具都提供三步练习、示例、个人草稿和 Markdown 导出。在「保存 / 打开进度」下载 JSON 文件，下次用相同语言打开同一工具，载入文件继续编辑。进度文件含填写的材料，请按项目要求保管。配图和计时器不保存在文件中。
+
+**把结果带回团队**　表格工具支持 CSV 下载。三种汇报各有六页，可逐页添加配图。导出的标题和正文能在 PowerPoint 中继续编辑，演讲者备注保留每页要回答的问题。
+
+**English** · [Open all 20 workshops](https://ink110.github.io/ink-ux-lab/?lang=en#work) for planning, research, interface QA, handoff and presentations. Export Markdown, CSV, annotated PNG, CSS or editable PPTX where supported. Download a local progress file to resume later.
+
+## 方法与边界
+
+- 选题结合了设计交付、体验验收、可用性测试等设计笔记，以及公开讨论中的[模糊反馈](https://www.reddit.com/r/UXDesign/comments/1g478uj/)、[需求范围变化](https://www.reddit.com/r/UXDesign/comments/1qq4bji/)与[遗漏边界情况](https://www.reddit.com/r/UXDesign/comments/1tickbo/)。这些讨论用于发现问题，不代表行业频率排名。
+- 优先级参考 [Intercom 的 RICE 方法](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/)，这里把成本单位改成人天，按分数顺序试排。排期按一人顺序工作估算，周末和指定休息日不计入工时。
+- 文字对比度使用 [WCAG 2.2 的 AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) 和 [AAA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html) 阈值，限不透明纯色。多语言适配按本机系统字体估算单行宽度。请在目标设备复核。
+- 客服反馈按自定关键词匹配，允许一条原文命中多个主题。次数反映样本里的提及量，不能推算全体用户占比。
 
 ## 先试一道设计题
 
@@ -96,9 +107,9 @@ For Codex, copy the skill directory to `.agents/skills/ink-ux-review/` in the ta
 
 ## 数据与来源
 
-交互、数据、延迟和回执均为教学模拟。不会读取真实订单、上传文件或删除实际项目。语言、收藏和勾选进度只保存在当前浏览器。清除站点数据会移除这些偏好。
+专业知识实验中的交互、数据、延迟和回执均为教学模拟。不会读取真实订单、上传文件或删除实际项目。语言、收藏和勾选进度只保存在当前浏览器。清除站点数据会移除这些偏好。
 
-工作实战中的项目、数据和结果均为虚构示例。请用自己的证据替换。草稿与图片仅在当前标签页中处理，中英文草稿分开。刷新或关闭页面会清除草稿，请先导出。实战中的视觉评语只导出文字，汇报中的本地配图会写入下载的 PPTX。
+工作实战的预填案例与样本数据为虚构示例，计算结果会随输入实时更新。草稿与图片仅在当前标签页中处理，中英文草稿分开。刷新或关闭页面会清除草稿，请先保存进度或导出。实战中的视觉评语只导出文字，汇报中的本地配图会写入下载的 PPTX。
 
 实验由 Ink UX Lab 原创编写，案例线索和方法参考标明了相关读物。知识卡附有公开延伸阅读，覆盖 [PatternFly](https://www.patternfly.org/patterns/bulk-selection/)、[GOV.UK](https://design-system.service.gov.uk/patterns/question-pages/)、[WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)、[Ant Design](https://ant.design/docs/spec/data-list/) 和 [NN/g](https://www.nngroup.com/articles/user-control-and-freedom/)。具体方案取决于实验设定。
 
@@ -119,9 +130,11 @@ python3 -m venv .venv
 .venv/bin/python tests/smoke.py
 .venv/bin/python tests/scenarios.py
 .venv/bin/python tests/workshops.py
+.venv/bin/python tests/tools.py
+.venv/bin/python tests/progress.py
 ```
 
-[content.js](content.js) 和 [cases.js](cases.js) 保存双语实验与知识卡，[experiments.js](experiments.js) 和 [scenarios.js](scenarios.js) 负责模拟操作，[work.js](work.js) 和 [work-content.js](work-content.js) 提供实战工具，[art.js](art.js) 生成原创 SVG 插图。欢迎在 [Issues](https://github.com/ink110/ink-ux-lab/issues) 提交让你改变设计判断的业务条件，请使用虚构数据。
+[content.js](content.js) 和 [cases.js](cases.js) 保存双语实验与知识卡，[experiments.js](experiments.js) 和 [scenarios.js](scenarios.js) 负责模拟操作，[work.js](work.js) 和 [tools.js](tools.js) 组织实战工具，[tool-content.js](tool-content.js) 提供新增练习与方法说明，[art.js](art.js) 生成原创 SVG 插图。欢迎在 [Issues](https://github.com/ink110/ink-ux-lab/issues) 提交让你改变设计判断的业务条件，请使用虚构数据。
 
 PPTX 导出按需加载随站点分发的 [PptxGenJS 4.0.1](vendor/PptxGenJS-LICENSE.txt) 和 [JSZip](vendor/JSZip-MIT.txt)。
 

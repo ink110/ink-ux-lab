@@ -1,5 +1,5 @@
-import { showWork } from './work.js'
-import { workCopy, guides } from './work-content.js'
+import { showWork } from './work.js?v=3'
+import { workCopy, guides } from './work-content.js?v=3'
 const tracks = [
   ['B 端 · 基础操作', 'B2B · Basics'],
   ['B 端 · 业务协作', 'B2B · Workflow'],
@@ -15,7 +15,7 @@ const side = (i) => (i < 12 ? 1 : 2)
 let audience = 0,
   mapIndex = 0
 import { labs, groups } from './content.js?v=2'
-import { icon, colors, poster, stack } from './art.js?v=2'
+import { icon, colors, poster, stack } from './art.js?v=3'
 import { simulator } from './experiments.js?v=2'
 
 const $ = (s) => document.querySelector(s)
@@ -104,7 +104,7 @@ function home() {
   main.innerHTML = `<section class="hero"><div class="wrap">
  <div class="intro"><div class="eyebrow"><i></i> INTERACTIVE UX LAB</div>
  <h1>${t('设计决策<span>实验室</span>', 'UX Decision <span>Lab</span>')}</h1>
- <p>${t('用 24 个交互实验，理解 B 端与 C 端的设计取舍。<br>从竞品分析到晋升答辩，练习 7 个工作场景。', 'Explore 24 enterprise and consumer UX experiments and 7 workshops, from analysis to presentations.')}</p>
+ <p>${t('用 24 个交互实验，理解 B 端与 C 端的设计取舍。<br>从竞品分析到晋升答辩，练习 20 个工作场景。', 'Explore 24 enterprise and consumer UX experiments and 20 workshops, from analysis to presentations.')}</p>
  <div class="row"><a class="btn blue" href="#lab/parts">${t('开始实验', 'Start a lab')} ${icon('arrow', 19)}</a><a class="btn" href="#work">${icon('layers')}${t('工作实战', 'Workshops')}</a></div></div>
  <button class="blueprint" data-act="stack" aria-pressed="false" aria-label="${t('展开或收合图层', 'Explode or collapse layers')}">${stack(en)}<span class="layer-btn">${icon('layers', 16)}<span>${t('收合图层', 'Collapse')}</span></span></button>
  </div></section><section class="wrap library" id="library"></section>`
@@ -293,7 +293,7 @@ function search() {
     $('#results').innerHTML =
       workCopy
         .map((w, i) =>
-          (w.slice(1, 7).join(' ') + (i >= 4 ? ' pptx 幻灯片 汇报 presentation' : ''))
+          (w.slice(1, 7).join(' ') + (i >= 4 && i < 7 ? ' pptx 幻灯片 汇报 presentation' : ''))
             .toLowerCase()
             .includes(term)
             ? `<a href="#work/${w[0]}"><small>WORK ${num(i)}</small>${t(w[1], w[2])}</a>`
@@ -364,7 +364,7 @@ function render(keep = false) {
   } else if (page === 'work') {
     const w = workCopy.find((x) => x[0] === id)
     document.title = (w ? t(w[1], w[2]) : t('工作实战', 'Workshops')) + ' · Ink UX Lab'
-    showWork(main, id, t, copy, toast)
+    stop = showWork(main, id, t, copy, toast)
   } else if (page === 'map') {
     const idx = Number(id)
     if (!keep) mapIndex = Number.isInteger(idx) && idx >= 0 && idx < 4 ? idx : 0
