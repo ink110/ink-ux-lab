@@ -2,19 +2,32 @@
 
 <h1 align="center">Ink UX Lab · 设计决策实验室</h1>
 
-<p align="center">24 个 B 端与 C 端交互实验 · 20 个工作实战工具 · 48 张知识卡 · 72 项评审清单</p>
-<p align="center">Compare UX decisions in 24 interactive labs. Turn research, design critiques and review notes into usable deliverables in 20 workshops.</p>
+<p align="center">免费学界面设计。试试两种做法，看看哪种能让 App 和网站更好用。</p>
+<p align="center">Try two ways to design a screen, see what changes, and use practical tools to check your work.</p>
 <p align="center">
   <a href="https://ink110.github.io/ink-ux-lab/?lang=zh"><b>中文体验</b></a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/?lang=en"><b>Try in English</b></a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/#work"><b>工作实战</b></a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink-ux-lab/#map">知识地图</a> &nbsp;·&nbsp;
+  <a href="https://ink110.github.io/ink-ux-lab/?lang=zh#map"><b>新手指南</b></a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/#checklist">评审清单</a> &nbsp;·&nbsp;
   <a href="skills/ink-ux-review/SKILL.md">AI Skill</a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink110/">Ink 的全部作品</a>
 </p>
 
-[![Ink UX Lab 主界面，展示交互图层和实验目录](assets/preview.png)](https://ink110.github.io/ink-ux-lab/)
+## 第一次来，先试试这张车票
+
+打开[知识地图](https://ink110.github.io/ink-ux-lab/?lang=zh#map)，找一找检票口。把「只放一行」改成「允许换行」，看看刚才少了什么。想自己调大字号，再进入[车票实验](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0)试试。
+
+[![新手指南，先在车票上试试两种排版，再选择要学的内容](assets/guide.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#map)
+
+| 你想做什么？ | 可以从这里开始 |
+| --- | --- |
+| 动手试两种设计 | [24 个实验](https://ink110.github.io/ink-ux-lab/?lang=zh#library/all)里可以试着改订单、订酒店、在断网时发消息。所有操作都在模拟页面里完成。 |
+| 弄懂为什么 | [48 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)从生活里的问题讲起。点开看例子，想学得更深再展开读原理。 |
+| 完成手头的工作 | [按任务找工具](https://ink110.github.io/ink-ux-lab/?lang=zh#map/tools)，20 个工具都能先看示例，再用自己的材料做一遍。 |
+| 检查有没有遗漏 | [72 个检查问题](https://ink110.github.io/ink-ux-lab/?lang=zh#checklist)按实验分组，可以逐项勾选，下载后发给同事。 |
+
+**New here?** [Try the ticket example](https://ink110.github.io/ink-ux-lab/?lang=en#map) and see why a line break matters. Explore 24 experiments, 48 short lessons, 20 work tools and a 72-question checklist.
 
 ## 今天要交付什么？
 
@@ -47,7 +60,7 @@
 - 文字对比度使用 [WCAG 2.2 的 AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) 和 [AAA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html) 阈值，限不透明纯色。多语言适配按本机系统字体估算单行宽度。请在目标设备复核。
 - 客服反馈按自定关键词匹配，允许一条原文命中多个主题。次数反映样本里的提及量，不能推算全体用户占比。
 
-## 先试一道设计题
+## 再试一道设计题
 
 **1,000 条记录里有 17 条错误。系统应该让多少条立即生效？**
 
@@ -57,7 +70,7 @@
 
 **把分歧发给同事**　试试[统一调价，却选择部分生效](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/import/1/0)。切换条件和方案后，点击实验右上角的链接图标，复制的地址会保留语言、业务条件与对比方案。表单里填写的内容不会写进链接。
 
-## [B 端设计实验](https://ink110.github.io/ink-ux-lab/#library/b2b)
+## [办公软件实验（B 端）](https://ink110.github.io/ink-ux-lab/#library/b2b)
 
 | 实验 | 动手试一试 | Decision |
 | --- | --- | --- |
@@ -74,7 +87,7 @@
 | [11 单元格编辑](https://ink110.github.io/ink-ux-lab/#lab/edit) | 在两个仓库间转移配额 | Autosave or stage a change? |
 | [12 异步导出](https://ink110.github.io/ink-ux-lab/#lab/export) | 发起导出后离开，再取回结果 | Wait or continue elsewhere? |
 
-## [C 端设计实验](https://ink110.github.io/ink-ux-lab/#library/consumer)
+## [日常应用实验（C 端）](https://ink110.github.io/ink-ux-lab/#library/consumer)
 
 | 实验 | 动手试一试 | Decision |
 | --- | --- | --- |
@@ -91,7 +104,7 @@
 | [23 会员权益](https://ink110.github.io/ink-ux-lab/#lab/membership) | 增减使用次数，计算省下的净额 | Gross or net savings? |
 | [24 上门服务](https://ink110.github.io/ink-ux-lab/#lab/services) | 分别为漏水抢修和周末安装选人 | Availability or rating? |
 
-**评审时**可以打开 [48 张知识卡](https://ink110.github.io/ink-ux-lab/#map)，按实验筛选 [72 个检查项](https://ink110.github.io/ink-ux-lab/#checklist)，复制到团队文档，或下载带勾选进度的 Markdown 文件。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。
+**评审时**可以打开 [48 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)，按实验筛选 [72 个检查项](https://ink110.github.io/ink-ux-lab/#checklist)，复制到团队文档，或下载带勾选进度的 Markdown 文件。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。
 
 **In English** · [Try the import lab](https://ink110.github.io/ink-ux-lab/?lang=en#lab/import) with independent items and a coordinated price release. Observe the difference between *validated* and *active*, then switch to the competing design. Each lab links to two concepts, an outcome to measure and a reusable review checklist.
 
@@ -107,7 +120,7 @@ For Codex, copy the skill directory to `.agents/skills/ink-ux-review/` in the ta
 
 ## 数据与来源
 
-专业知识实验中的交互、数据、延迟和回执均为教学模拟。不会读取真实订单、上传文件或删除实际项目。语言、收藏和勾选进度只保存在当前浏览器。清除站点数据会移除这些偏好。
+24 个实验里的操作、数据、等待时间和结果提示均为教学模拟。不会读取真实订单、上传文件或删除实际项目。语言、收藏和勾选进度只保存在当前浏览器。清除站点数据会移除这些偏好。
 
 工作实战的预填案例与样本数据为虚构示例，计算结果会随输入实时更新。草稿与图片仅在当前标签页中处理，中英文草稿分开。刷新或关闭页面会清除草稿，请先保存进度或导出。实战中的视觉评语只导出文字，汇报中的本地配图会写入下载的 PPTX。
 
@@ -127,6 +140,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 python3 -m venv .venv
 .venv/bin/python -m pip install playwright
 .venv/bin/python -m playwright install chromium
+.venv/bin/python tests/guide.py
 .venv/bin/python tests/smoke.py
 .venv/bin/python tests/scenarios.py
 .venv/bin/python tests/workshops.py
@@ -134,7 +148,7 @@ python3 -m venv .venv
 .venv/bin/python tests/progress.py
 ```
 
-[content.js](content.js) 和 [cases.js](cases.js) 保存双语实验与知识卡，[experiments.js](experiments.js) 和 [scenarios.js](scenarios.js) 负责模拟操作，[work.js](work.js) 和 [tools.js](tools.js) 组织实战工具，[tool-content.js](tool-content.js) 提供新增练习与方法说明，[art.js](art.js) 生成原创 SVG 插图。欢迎在 [Issues](https://github.com/ink110/ink-ux-lab/issues) 提交让你改变设计判断的业务条件，请使用虚构数据。
+[guide.js](guide.js) 和 [plain-cards.js](plain-cards.js) 提供新手导览和日常例子，[content.js](content.js) 和 [cases.js](cases.js) 保存双语实验与知识卡，[experiments.js](experiments.js) 和 [scenarios.js](scenarios.js) 负责模拟操作，[work.js](work.js) 和 [tools.js](tools.js) 组织实战工具，[tool-content.js](tool-content.js) 提供新增练习与方法说明，[art.js](art.js) 生成原创 SVG 插图。欢迎在 [Issues](https://github.com/ink110/ink-ux-lab/issues) 提交让你改变设计判断的业务条件，请使用虚构数据。
 
 PPTX 导出按需加载随站点分发的 [PptxGenJS 4.0.1](vendor/PptxGenJS-LICENSE.txt) 和 [JSZip](vendor/JSZip-MIT.txt)。
 

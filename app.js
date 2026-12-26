@@ -1,15 +1,18 @@
 import { showWork } from './work.js?v=3'
 import { workCopy, guides } from './work-content.js?v=3'
-const tracks = [
-  ['B 端 · 基础操作', 'B2B · Basics'],
-  ['B 端 · 业务协作', 'B2B · Workflow'],
-  ['C 端 · 发现阅读', 'Consumer · Discovery'],
-  ['C 端 · 交易服务', 'Consumer · Services'],
-]
+import { plain, labQuestions } from './plain-cards.js'
+import {
+  jobs,
+  introduction,
+  initTicket,
+  toolGuide,
+  trackNames as tracks,
+  trackIntro,
+} from './guide.js'
 const audiences = [
   ['全部', 'All'],
-  ['B 端设计', 'B2B'],
-  ['C 端设计', 'Consumer'],
+  ['办公软件', 'Work apps'],
+  ['日常应用', 'Everyday apps'],
 ]
 const side = (i) => (i < 12 ? 1 : 2)
 let audience = 0,
@@ -87,9 +90,9 @@ async function copy(text) {
 }
 function header(page) {
   const nav = [
-    ['home', '专业知识', 'Labs'],
+    ['home', '交互实验', 'Labs'],
     ['work', '工作实战', 'Workshops'],
-    ['map', '知识地图', 'Knowledge map'],
+    ['map', '知识地图', 'Start here'],
     ['checklist', '评审清单', 'Checklist'],
   ]
   $('#top').innerHTML =
@@ -104,8 +107,8 @@ function home() {
   main.innerHTML = `<section class="hero"><div class="wrap">
  <div class="intro"><div class="eyebrow"><i></i> INTERACTIVE UX LAB</div>
  <h1>${t('设计决策<span>实验室</span>', 'UX Decision <span>Lab</span>')}</h1>
- <p>${t('用 24 个交互实验，理解 B 端与 C 端的设计取舍。<br>从竞品分析到晋升答辩，练习 20 个工作场景。', 'Explore 24 enterprise and consumer UX experiments and 20 workshops, from analysis to presentations.')}</p>
- <div class="row"><a class="btn blue" href="#lab/parts">${t('开始实验', 'Start a lab')} ${icon('arrow', 19)}</a><a class="btn" href="#work">${icon('layers')}${t('工作实战', 'Workshops')}</a></div></div>
+ <p>${t('免费学界面设计，亲手试试怎样让软件更好用。<br>24 个模拟实验，20 个能直接用的工作工具。', 'Learn what makes an app easy to use. Try 24 interactive examples and 20 practical tools for free.')}</p>
+ <div class="row"><a class="btn blue" href="#map">${t('新手从这里开始', 'Start here')} ${icon('arrow', 19)}</a><a class="btn" href="#work">${icon('layers')}${t('工作实战', 'Workshops')}</a></div></div>
  <button class="blueprint" data-act="stack" aria-pressed="false" aria-label="${t('展开或收合图层', 'Explode or collapse layers')}">${stack(en)}<span class="layer-btn">${icon('layers', 16)}<span>${t('收合图层', 'Collapse')}</span></span></button>
  </div></section><section class="wrap library" id="library"></section>`
   library()
@@ -132,14 +135,22 @@ function library() {
 }
 const pageTitle = (label, title, desc) =>
   `<div class="pagehead"><div class="eyebrow"><i></i>${label}</div><h1>${title}</h1><p>${desc}</p></div>`
-const knowledge = (i, j) =>
-  `<button class="concept" data-act="card" data-i="${i}" data-j="${j}"><span class="mark" style="background:${colors[i][1]}"></span>${t(labs[i].cards[j][0])} ${icon('out', 15)}</button>`
+const knowledge = (i, j, simple = false) =>
+  `<button class="concept" data-act="card" data-i="${i}" data-j="${j}"><span class="mark" style="background:${colors[i][1]}"></span>${simple ? t(...plain[labs[i].id][j].slice(0, 2)) : t(labs[i].cards[j][0])} ${icon('out', 15)}</button>`
 function map() {
+  main.innerHTML = `${introduction(t)}
+ <section class="wrap questions" id="guide-cards" tabindex="-1">
+ <div class="section-head"><h2>${t('从一个问题读懂设计', 'Explore design through questions')}</h2><a class="textbtn" href="#library/all">${t('全部实验', 'All labs')} ${icon('arrow', 16)}</a></div>
+ <p>${t('挑一个熟悉的话题。点彩色标题，亲手做实验。点下面的小问题，用一个例子读懂原因。', 'Choose a topic. Open a colored heading to try an experiment or select a question below it for a short explanation.')}</p>
+ <div id="topic-panel"></div></section>
+ ${toolGuide(t)}`
+  initTicket(main, t)
+  mapTree()
+}
+function mapTree() {
   const section = labs.slice(mapIndex * 6, mapIndex * 6 + 6)
-
-  main.innerHTML = `<section class="wrap page">
- ${pageTitle('KNOWLEDGE MAP', t('知识地图', 'Knowledge map'), t('从 24 个实验出发，探索 48 个设计概念。切换主题，点击分支查看知识卡。', 'Explore 48 concepts across 24 labs. Choose a theme and open a branch.'))}
- <div class="tracks">${tabs(tracks, mapIndex, 'track')}</div><div class="mapbox"><div class="zoom">${iname('minus', 'zoom', '−', 'data-i="-1"')}<button data-act="zoom" data-i="0">100%</button>${iname('plus', 'zoom', '+', 'data-i="1"')}</div>
+  $('#topic-panel').innerHTML =
+    ` <div class="tracks">${tabs(tracks, mapIndex, 'track')}</div>${trackIntro(mapIndex, t)}<div class="mapbox"><div class="zoom">${iname('minus', 'zoom', '−', 'data-i="-1"')}<button data-act="zoom" data-i="0">100%</button>${iname('plus', 'zoom', '+', 'data-i="1"')}</div>
  <div class="scrollmap"><div class="tree">
  <svg class="branches" viewBox="0 0 1080 540" aria-hidden="true">${section
    .map((l, i) => {
@@ -149,7 +160,7 @@ function map() {
    })
    .join('')}</svg>
  <div class="root"><img alt="" src="./assets/mark.svg" width="36">${t(tracks[mapIndex])}</div>
- ${section.map((l, i) => `<div class="branch b${i}" style="--c:${colors[i + mapIndex * 6][1]};--bg:${colors[i + mapIndex * 6][0]};--y:${100 + (i % 3) * 170}px"><a href="#lab/${l.id}"><small>${num(i + mapIndex * 6)}</small>${t(l.title)}</a><div>${knowledge(i + mapIndex * 6, 0)}${knowledge(i + mapIndex * 6, 1)}</div></div>`).join('')}</div></div></div></section>`
+ ${section.map((l, i) => `<div class="branch b${i}" style="--c:${colors[i + mapIndex * 6][1]};--bg:${colors[i + mapIndex * 6][0]};--y:${100 + (i % 3) * 170}px"><a href="#lab/${l.id}"><small>${num(i + mapIndex * 6)}</small>${t(labQuestions[l.id])}</a><div>${knowledge(i + mapIndex * 6, 0, true)}${knowledge(i + mapIndex * 6, 1, true)}</div></div>`).join('')}</div></div></div>`
   scale()
 }
 function scale() {
@@ -268,9 +279,14 @@ function openDialog(title, body) {
 function card(i, j) {
   const l = labs[i],
     c = l.cards[j]
+  const [question, enQuestion, story, enStory] = plain[l.id][j]
   openDialog(
-    t(c[0]),
-    `<p>${t(c[1])}</p><div class="note"><div class="label">${t('评审时问一问', 'Ask during review')}</div>${t(c[2])}</div>${l.source ? `<p>${t('案例线索', 'Case notes')} · ${t(l.source)}</p>` : `<p>${t('延伸阅读', 'Further reading')} · <a class="textbtn" target="_blank" rel="noopener" href="${l.ref[1]}">${l.ref[0]} ↗</a></p>`}<a class="btn blue" href="#lab/${l.id}">${t(l.title)}${icon('arrow')}</a>`,
+    `${t(question, enQuestion)}<small class="proper-term">${t('设计里叫「', 'Design term · ')}${t(c[0])}${t('」', '')}</small>`,
+    `<p class="simple-story">${t(story, enStory)}</p>
+    <a class="btn blue" href="#lab/${l.id}">${t('动手试试', 'Try it')} ${icon('arrow', 16)}</a>
+    <details class="deeper"><summary>${t('深入了解这个设计方法', 'Read the design principle')}</summary>
+    <p>${t(c[1])}</p><div class="note"><div class="label">${t('检查自己的设计时，问一问', 'Ask when reviewing your work')}</div>${t(c[2])}</div></details>
+    ${l.source ? `<p class="reading-source">${t('案例线索', 'Case notes')} · ${t(l.source)}</p>` : `<p class="reading-source">${t('延伸阅读', 'Further reading')} · <a class="textbtn" target="_blank" rel="noopener" href="${l.ref[1]}">${l.ref[0]} ↗</a></p>`}`,
   )
 }
 function skill() {
@@ -293,7 +309,10 @@ function search() {
     $('#results').innerHTML =
       workCopy
         .map((w, i) =>
-          (w.slice(1, 7).join(' ') + (i >= 4 && i < 7 ? ' pptx 幻灯片 汇报 presentation' : ''))
+          (
+            [...w.slice(1, 7), ...jobs[w[0]]].join(' ') +
+            (i >= 4 && i < 7 ? ' pptx 幻灯片 汇报 presentation' : '')
+          )
             .toLowerCase()
             .includes(term)
             ? `<a href="#work/${w[0]}"><small>WORK ${num(i)}</small>${t(w[1], w[2])}</a>`
@@ -305,6 +324,8 @@ function search() {
             (l, i) =>
               ([
                 l.title,
+                labQuestions[l.id],
+                i < 12 ? 'B 端 B端 B2B' : 'C 端 C端 consumer',
                 l.desc,
                 l.source,
                 l.story,
@@ -321,7 +342,9 @@ function search() {
                 : '') +
               l.cards
                 .map((c, j) =>
-                  c.flat().join(' ').toLowerCase().includes(term) ? knowledge(i, j) : '',
+                  [...c.flat(), ...plain[l.id][j]].join(' ').toLowerCase().includes(term)
+                    ? knowledge(i, j, true)
+                    : '',
                 )
                 .join(''),
           )
@@ -346,7 +369,7 @@ function render(keep = false) {
     (active >= 0
       ? t(labs[active].title)
       : page === 'map'
-        ? t('知识地图', 'Knowledge map')
+        ? t('知识地图 · 新手指南', 'Start here · Knowledge map')
         : page === 'checklist'
           ? t('评审清单', 'Checklist')
           : t('设计决策实验室', 'UX Decision Lab')) + ' · Ink UX Lab'
@@ -386,7 +409,12 @@ function render(keep = false) {
   }
   if (!keep) {
     if (page === 'library') $('#library').scrollIntoView()
-    else scrollTo(0, 0)
+    else if (page === 'map' && id && /^(tools|[0-3])$/.test(id)) {
+      const target = $(id === 'tools' ? '#guide-tools' : '#guide-cards')
+      target.scrollIntoView()
+      target.focus({ preventScroll: true })
+      return
+    } else scrollTo(0, 0)
     main.focus({ preventScroll: true })
   }
 }
@@ -409,6 +437,8 @@ document.addEventListener('click', (e) => {
     if (link.hash === location.hash) {
       e.preventDefault()
       if (link.hash === '#library') $('#library')?.scrollIntoView()
+      else if (link.hash === '#map/tools') $('#guide-tools')?.scrollIntoView()
+      else if (/^#map\/[0-3]$/.test(link.hash)) $('#guide-cards')?.scrollIntoView()
       else scrollTo(0, 0)
     }
   }
@@ -451,7 +481,7 @@ document.addEventListener('click', (e) => {
       mapIndex = i
       zoom = 1
       history.replaceState(null, '', '#map/' + i)
-      map()
+      mapTree()
       $('.tracks [aria-pressed=true]').focus({ preventScroll: true })
       break
     case 'saved':

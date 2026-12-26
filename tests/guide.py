@@ -1,0 +1,103 @@
+"""Check the first-visit guide, its examples, and every card in both languages."""
+import os
+import sys
+
+from playwright.sync_api import expect, sync_playwright
+
+URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/"
+
+
+def test(page, lang, width):
+    page.set_default_timeout(6500)
+    page.set_viewport_size({"width": width, "height": 920})
+    base = URL + "?lang=" + lang
+    find = page.locator
+    page.goto(base)
+    find('.intro [href="#map"]').click()
+    expect(find(".welcome h1")).to_contain_text("更好用" if lang == "zh" else "easier")
+    expect(find(".guide-intro p")).to_contain_text("免费" if lang == "zh" else "free")
+    expect(find(".start-path")).to_have_count(4)
+    assert find(".start-path").evaluate_all(
+        "links => links.map(a => a.hash)"
+    ) == ["#lab/undo", "#map/0", "#map/tools", "#checklist"]
+    expect(find(".route-line b")).to_be_hidden()
+    for setting in (1, 0, 1):
+        toggle = find(f'[data-ticket="{setting}"]')
+        toggle.click()
+        expect(toggle).to_have_attribute("aria-pressed", "true")
+        if setting:
+            expect(find(".route-line b")).to_be_visible()
+            expect(find(".ticket-hint")).to_contain_text("06")
+            assert find(".route-line").evaluate("e => e.scrollWidth <= e.clientWidth")
+        else:
+            expect(find(".route-line b")).to_be_hidden()
+    find(".guide-intro a.blue").click()
+    expect(find(".typecard")).to_be_visible()
+    find('[data-do="06"]').click()
+    expect(find("#sim")).to_contain_text("正确" if lang == "zh" else "Correct")
+    page.goto(base + "#map")
+    find(".start-path").nth(1).click()
+    expect(find("#guide-cards")).to_be_focused()
+    seen = set()
+    links = set()
+    for idx in range(4):
+        find(f'.tracks [data-i="{idx}"]').click()
+        expect(find(".tree .concept")).to_have_count(12)
+        find(".topic-question").click()
+        expect(find("dialog .simple-story")).to_be_visible()
+        page.keyboard.press("Escape")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        assert find(".branch").evaluate_all("""nodes => nodes.every((el, i) => {
+            const r = el.getBoundingClientRect()
+            return nodes.slice(i+1).every(other => {
+                const s = other.getBoundingClientRect()
+                return r.bottom <= s.top || r.right <= s.left || s.bottom <= r.top || s.right <= r.left
+            })
+        })""")
+        for branch in find(".branch").all():
+            href = branch.locator("a").get_attribute("href")
+            links.add(href)
+            for button in branch.locator("button").all():
+                question = button.inner_text().strip()
+                button.click()
+                expect(find("dialog h2")).to_contain_text(question)
+                expect(find("dialog a.blue")).to_have_attribute("href", href)
+                expect(find("dialog .deeper .note")).to_be_hidden()
+                story = find("dialog .simple-story").inner_text()
+                assert len(story) > 20 and "undefined" not in story
+                seen.add(story)
+                if len(seen) % 12 == 1:
+                    find("dialog .deeper summary").click()
+                    expect(find("dialog .deeper .note")).to_be_visible()
+                page.keyboard.press("Escape")
+    assert len(seen) == 48 and len(links) == 24
+    page.goto(base + "#map")
+    find(".start-path").nth(2).click()
+    expect(find("#guide-tools")).to_be_focused()
+    expect(find(".job-list details")).to_have_count(5)
+    urls = find(".job-list a").evaluate_all("a => a.map(x => x.hash)")
+    assert len(set(urls)) == 20
+    find(".job-list summary").last.click()
+    find('.job-list [href="#work/annual"]').click()
+    expect(find('[data-cmd="ppt"]')).to_be_visible()
+    page.goto(base + "#map/tools")
+    find('.guide-help [data-act="search"]').click()
+    find("#query").fill("做年度总结" if lang == "zh" else "year-end review")
+    expect(find('#results [href="#work/annual"]')).to_have_count(1)
+    page.keyboard.press("Escape")
+    page.goto(base + "#map")
+    find(".start-path").last.click()
+    expect(find(".checkgroup input")).to_have_count(72)
+    print("OK", lang, width, "ticket, four routes, 48 examples, 20 tools and checklist", flush=True)
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("BROWSER_PATH"))
+    for language, size in (("zh", 1440), ("en", 390), ("zh", 320), ("en", 866)):
+        errors = []
+        tab = browser.new_page(reduced_motion="reduce")
+        tab.on("pageerror", lambda err: errors.append(str(err)))
+        test(tab, language, size)
+        assert not errors, errors
+        tab.close()
+    browser.close()
