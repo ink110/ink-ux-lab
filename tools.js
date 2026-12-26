@@ -1,7 +1,8 @@
+import {picker} from './picker.js'
 import { progressFile, restoreKit } from './progress-file.js'
 import { icon } from './art.js?v=4'
 import { esc } from './sim-ui.js'
-import { labs } from './content.js?v=4'
+import { labs } from './content.js?v=5'
 import { planning } from './planning.js'
 import { delivery } from './delivery.js'
 import { visual } from './visual.js'
@@ -62,7 +63,7 @@ export function openKit(main, w, index, guide, translate, copy, toast) {
       return `<label class="tick"><input type="checkbox" ${a} ${v ? 'checked' : ''}>${label}</label>`
     let input
     if (Array.isArray(kind))
-      input = `<select ${a}>${kind.map((s, i) => `<option value="${i}" ${+v === i ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`
+      input = picker(label,kind,v,a)
     else if (kind === 'area')
       input = `<textarea ${a} rows="${options || 3}" maxlength="${options > 5 ? 60000 : 2000}">${esc(v)}</textarea>`
     else
@@ -167,7 +168,7 @@ export function openKit(main, w, index, guide, translate, copy, toast) {
     if (id === 'states' && node.type !== 'checkbox')
       main.querySelectorAll('[data-k^="ok"]').forEach((x) => (x.checked = d[x.dataset.k]))
     set(k, node.type === 'checkbox' ? node.checked : node.value)
-    const focus = node.tagName === 'SELECT' || node.type === 'checkbox'
+    const focus = node.matches('.ink-pick') || node.type === 'checkbox'
     paint(focus)
     if (focus) $(`[data-k="${k}"]`)?.focus({ preventScroll: true })
   }

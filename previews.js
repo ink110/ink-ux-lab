@@ -395,6 +395,51 @@ export function poster(i, en = false) {
         '',
         rows(t('点击', 'Tap'), 'coupon_click', t('结果', 'Result'), 'coupon_result'),
       ),
+    () =>
+      split(
+        t('出库核对', 'Pick parcels'),
+        t('6 件', '6 items'),
+        check(76, 98, false) +
+          text('SF · 801', 104, 112) +
+          check(76, 127, false) +
+          text('SF · 802', 104, 141) +
+          text(t('林霞 · 5618', 'Lin · 5618'), 297, 112, 14, blue, 600, 'end') +
+          text(t('周宁 · 2820', 'Zhou · 2820'), 297, 141, 14, blue, 600, 'end'),
+      ),
+    () =>
+      split(
+        t('配送站巡检', 'Station check'),
+        '09:30',
+        [34, 57, 72, 13, 41, 62, 86, 44, 35]
+          .map((n, j) =>
+            box(75 + j * 26, 150 - n * 0.6, 18, n * 0.6, j === 4 ? '#507df9' : blue, 3),
+          )
+          .join(''),
+      ),
+    () =>
+      split(
+        t('邀请成员', 'Invite member'),
+        t('外部', 'Guest'),
+        [t('查看', 'View'), t('评论', 'Notes'), t('编辑', 'Edit')]
+          .map((v, i) =>
+            badge(v, 76 + i * 78, 108, 72, i === 2 ? blue : light, i === 2 ? 'white' : mute),
+          )
+          .join(''),
+      ),
+    () => split(t('云相册', 'Cloud album'), '160 GB', rows('50 GB', '¥6', '200 GB', '¥18')),
+    () =>
+      split(
+        t('海风咖啡', 'Sea Café'),
+        '¥24',
+        rows(t('个人储值', 'Prepaid'), '¥20', t('现在支付', 'Pay now'), '¥4'),
+      ),
+    () =>
+      split(
+        t('行李服务', 'Baggage desk'),
+        'BG-2706',
+        badge(t('查找中', 'Searching'), 76, 109, 101) +
+          text('16:30', 292, 130, 18, dark, 630, 'end'),
+      ),
   ]
   const base =
     i < 28 || i > 30

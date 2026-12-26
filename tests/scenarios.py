@@ -1,13 +1,19 @@
-"""Interact with both designs in the 18 additional labs, including recovery paths."""
+"""Interact with both designs in the 24 additional labs, including recovery paths."""
 from playwright.sync_api import sync_playwright, expect
 import os
 import sys
 
 url = sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:4173/'
 cases = {
+    'grouping': [('p1 p3','可以交接'),('p2 p4','可以交接')],
+    'signals': [('a4 a6','选对了'),('a6 a4','选对了')],
+    'defaults': [('invite','符合任务'),('r2 invite revoke r1 invite','符合任务')],
+    'decoy': [('p0 third p1','多付 ¥12'),('p0 third p2','多付 ¥0')],
+    'wallet': [('apply v24 v4','答对了'),('apply v4 v24','答对了')],
+    'ending': [('file wait done','已在现场领回'),('file wait track','领取通知')],
     'parts': [('query clean','型号匹配'),('S2 query addS2','型号匹配')],
     'approval': [('advance advance','财务核对'),('advance advance advance','财务核对')],
-    'gaps': [('inspect fill','24.0'),('inspect fill','30.0')],
+    'gaps': [('inspect fill','24.0'),('point fill','30.0')],
     'access': [('why','仅内部'),('request approve get expire','申请')],
     'edit': [('minus0 plus1','已生效 100'),('minus0 plus1 save','已生效 100')],
     'export': [('start switch advance take','已取回'),('start switch advance advance advance switch take','已取回')],
@@ -34,15 +40,16 @@ with sync_playwright() as pw:
         p.on('pageerror',lambda e:errors.append(e))
         f=p.locator
         p.goto(url+'#library/b2b')
-        expect(f('.labcard')).to_have_count(12)
+        expect(f('.labcard')).to_have_count(15)
         expect(f('.labcard a').first).to_have_attribute('href','#lab/selection')
         f('[data-act=audience][data-i="2"]').click()
-        expect(f('.labcard')).to_have_count(12)
+        expect(f('.labcard')).to_have_count(15)
         assert p.url.endswith('#library/consumer')
         p.reload()
         expect(f('.labcard a').first).to_have_attribute('href','#lab/pickup')
-        f('#category').select_option('1')
-        expect(f('.labcard')).to_have_count(2)
+        f('#category').click()
+        p.locator('#ink-options [data-value="' + str('1') + '"]').click()
+        expect(f('.labcard')).to_have_count(3)
         for id,paths in cases.items():
             p.goto(url+'#lab/'+id)
             f('.reading').wait_for()
@@ -52,6 +59,16 @@ with sync_playwright() as pw:
                 for cmd in steps.split():
                     f(f'[data-do="{cmd}"]').click()
                 expect(f('#sim')).to_contain_text(result,timeout=1000)
+                if id == 'ending' and i == 1:
+                    expect(f('.lost-result h3')).to_have_text('已找到，待领取')
+                    expect(f('.journey .here')).to_contain_text('领取')
+                    expect(f('.lost-result small')).to_contain_text('8 号柜台')
+                    expect(f('#sim')).not_to_contain_text('查找中')
+                if id == 'gaps':
+                    f('[data-do=point]').click()
+                    expect(f('.logline')).to_have_count(0)
+                    f('[data-do=point]').click()
+                    expect(f('.logline')).to_be_visible()
                 assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),id
                 f(f'.seg [data-i="{1-i}"]').click()
                 f('#reason button').click()
@@ -61,7 +78,7 @@ with sync_playwright() as pw:
             p.keyboard.press('Escape')
             print('OK',width,id,flush=True)
         p.goto(url+'#map')
-        for n in range(4):
+        for n in range(5):
             f(f'.tracks [data-i="{n}"]').click()
             expect(f('.tree .concept')).to_have_count(12)
             expect(f('.tree .branch small').first).to_have_text(f'{n*6+1:02}')

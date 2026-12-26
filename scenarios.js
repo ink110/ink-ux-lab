@@ -1,6 +1,8 @@
 // All tasks run locally. "c" is the real constraint and "o" is the selected design.
+import { coast, books, room, letter, merch, face, street } from './places.js'
 import { icon } from './art.js?v=4'
 import { btn, info, row, heading, table, fn, esc } from './sim-ui.js'
+import { progress, allocation, fileCard, chip, product } from './workspace.js'
 const small = (s) => `<small>${s}</small>`
 const tag = (s) => `<span class="token">${s}</span>`
 const choose = (id, label, on) => btn(id, label, on ? 'selected' : '', `aria-pressed="${on}"`)
@@ -26,7 +28,9 @@ function parts(t, c, o) {
       const valid = chosen === (c ? 'S2' : 'CL-1')
       return (
         headline(t('前置仓开单', 'Parts counter'), t('操作 ', 'Actions ') + steps) +
-        info(t('客户需要 ', 'Requested · ') + target) +
+        `<div class="parts-order"><div><small>${t('客户需求 · 工单 8516', 'Request · WO 8516')}</small><b>${target}</b><span>${c ? t('核对车型后报价', 'Check the fit first') : t('通用耗材 · 无车型限制', 'Fits all models')}</span></div>
+        <svg viewBox="0 0 128 78" aria-hidden="true"><path fill="#d6e1ff" d="M3 57H125v5H3z"/><path fill="#517ef1" d="M9 40l17-5L44 16h42l19 20 17 6 1 14H6Z"/><path fill="#193977" d="M33 35l14-15h15v15zm34 0V20h17l13 15zm-57 8h110v4H10z"/><g fill="#172943" stroke="#edf1ff" stroke-width="4"><circle cx="30" cy="55" r="11"/><circle cx="99" cy="55" r="11"/></g><path stroke="white" stroke-width="3" d="M108 40h9M68 39h8"/></svg></div>` +
+        (lookup ? row(heading(t('可用配件', 'Available parts')), tag(list.length)) : '') +
         (o || (lookup && c) ? row(t('适配车型', 'Vehicle'), models) : '') +
         (!lookup
           ? btn(
@@ -45,6 +49,9 @@ function parts(t, c, o) {
                 ),
               ),
             )) +
+        (valid
+          ? `<div class="srow quote"><span>${t('报价 · 含税', 'Quote · incl. tax')}</span><b>${c ? '¥89.00' : '¥28.00'}</b></div>`
+          : '') +
         (chosen
           ? status(
               valid
@@ -87,12 +94,23 @@ function approval(t, c, o) {
       ][n]
       return (
         headline(t('采购单', 'Purchase') + ' · 027', phase) +
+        `<div class="purchase"><small>${t('供应链部 · 办公用品', 'Operations · Supplies')}</small>` +
         row(t('采购金额', 'Cost'), `<strong>¥800 ${n && c ? ' → ¥1,800' : ''}</strong>`) +
-        `<div class="steps">${[t('申请人', 'Owner'), t('主管', 'Manager'), t('财务', 'Finance')].map((v, i) => `<span class="${(n < 2 ? 0 : needs ? 1 : 2) === i ? 'now' : ''}">${v}</span>`).join('')}</div>` +
+        '</div>' +
+        progress(
+          [t('申请人', 'Owner'), t('主管', 'Manager'), t('财务', 'Finance')],
+          n < 2 ? 0 : needs ? 1 : 2,
+        ) +
+        `<div class="proof">${icon(n ? 'check' : 'time', 16)}${n ? (c ? t('报价单已更新', 'Quote revised') : t('发票已补交', 'Receipt added')) : t('主管已签批 ¥800', 'Manager signed ¥800')}</div>` +
         info(
-          c
-            ? t('财务退回 · 报价有误，改为 1,800 元。', 'Returned · Correct the quote to ¥1,800.')
-            : t('财务退回 · 请补交发票。', 'Returned · Attach the invoice.'),
+          n
+            ? t('退回记录 · ', 'Return log · ') +
+                (c
+                  ? t('原报价有误，已更正为 ¥1,800。', 'Quote corrected to ¥1,800.')
+                  : t('原单缺少发票，已补交。', 'Missing invoice attached.'))
+            : c
+              ? t('财务退回 · 报价有误，改为 1,800 元。', 'Returned · Correct the quote to ¥1,800.')
+              : t('财务退回 · 请补交发票。', 'Returned · Attach the invoice.'),
         ) +
         (n < 2
           ? btn(
@@ -140,25 +158,28 @@ function gaps(t, c, o) {
         subset = values.filter((x) => x !== null)
       const x = (i) => 28 + 81 * i,
         y = (v) => 118 - 2.25 * v
-      const graph = `<svg viewBox="0 0 380 151" role="img" aria-label="${t('每日订单量', 'Daily orders')}">${[0, 20, 40].map((v) => `<path d="M20 ${y(v)}H368" stroke="#e5e9f2"/>`).join('')}
+      const graph = `<svg viewBox="0 0 380 151" role="img" aria-label="${t('每日订单量', 'Daily orders')}">${[0, 20, 40].map((v) => `<path d="M20 ${y(v)}H368" stroke="#dfe7f4" stroke-dasharray="4 4"/>`).join('')}
  ${values
    .map(
      (
        v,
        i,
      ) => `${i && v !== null && values[i - 1] !== null ? `<path d="M${x(i - 1)} ${y(values[i - 1])}L${x(i)} ${y(v)}" stroke="#325dff" stroke-width="3"/>` : ''}
- <circle cx="${x(i)}" cy="${y(v ?? 20)}" fill="${i === 2 ? '#e2670e' : '#325dff'}" r="5"/><text x="${x(i)}" y="${y(v ?? 20) - 11}">${v ?? '?'}</text><text x="${x(i)}" y="141">${t('一二三四五'[i], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][i])}</text>`,
+ ${i === 2 ? `<rect x="${x(i) - 24}" y="1" width="48" height="147" rx="8" fill="#ffb55d24"/><circle cx="${x(i)}" cy="${y(v ?? 20)}" r="10" fill="#ed871937"/>` : ''}<circle cx="${x(i)}"  cy="${y(v ?? 20)}" fill="${i === 2 ? '#e2670e' : '#325dff'}" r="5"/><text x="${x(i)}" y="${y(v ?? 20) - 11}">${v ?? '?'}</text><text x="${x(i)}" y="141">${t('一二三四五'[i], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][i])}</text>`,
    )
    .join('')}</svg>`
       return (
         headline(t('订单趋势', 'Orders'), t('计入 ', 'Included ') + subset.length + '/5') +
         row(
           t('日均订单', 'Mean orders'),
-          heading((subset.reduce((s, n) => s + n, 0) / subset.length).toFixed(1)),
+          `<strong class="stat-value">${(subset.reduce((s, n) => s + n, 0) / subset.length).toFixed(1)}</strong>`,
         ) +
-        `<div class="chart">${graph}</div>` +
+        `<button class="chart" aria-pressed="${inspect}" data-do="point"  aria-label="${t('检查周三记录', 'Inspect Wednesday')}">${graph}</button>` +
         row(
-          btn('inspect', t('周三采集记录', 'Check Wednesday')),
+          btn(
+            'inspect',
+            inspect ? t('收起采集记录', 'Hide log') : t('周三采集记录', 'Check Wednesday'),
+          ),
           btn(
             'fill',
             c ? t('模拟补报', 'Backfill') : t('按流水校正', 'Reconcile'),
@@ -166,6 +187,9 @@ function gaps(t, c, o) {
             back ? 'disabled' : '',
           ),
         ) +
+        (inspect
+          ? `<div class="srow logline"><span>${t('周三 · 数据源', 'Wed · Source')}</span>${back ? chip(c ? t('已补报 30 单', '30 restored') : t('已核实 0 单', 'Verified zero'), 'ok') : c ? chip(t('中断 · 待补报', 'Offline')) : chip(t('正常 · 0 单', 'Online · 0'), 'ok')}</div>`
+          : '') +
         (back
           ? success(
               c
@@ -185,7 +209,7 @@ function gaps(t, c, o) {
     },
     (k) => {
       if (k === 'fill') back = true
-      else inspect = true
+      else inspect = !inspect
     },
   )
 }
@@ -195,12 +219,13 @@ function access(t, c, o) {
     () =>
       headline(t('库存报表', 'Inventory'), c ? t('项目成员', 'Member') : t('访客', 'Guest')) +
       table(
-        [t('库区', 'Depot'), t('库存', 'Units')],
+        [t('库区', 'Depot'), t('库存', 'Units'), t('占比', 'Share')],
         [
-          ['A-02', 328],
-          ['B-03', 516],
+          ['A-02', 328, '<div class="ratio"><i style="width:39%"></i></div> 39%'],
+          ['B-03', 516, '<div class="ratio"><i style="width:61%"></i></div> 61%'],
         ],
       ) +
+      `<div class="srow capability"><b>${t('报表导出权限', 'Report export')}</b>${chip(state >= 2 ? t('临时授权', 'Temporary') : state === 1 ? t('审批中', 'Pending') : t('只读', 'Read-only'), state >= 2 ? 'ok' : 'idle')}</div>` +
       (state >= 2
         ? success(
             state === 3
@@ -250,6 +275,7 @@ function edit(t, c, o) {
         dirty = live.some((v, i) => v !== draft[i])
       return (
         headline(t('分配上限', 'Depot limits'), t('已生效 ', 'Live ') + total) +
+        allocation(t, draft, sum, dirty) +
         table(
           [t('仓库', 'Site'), t('修改', 'Edit'), t('生效值', 'Live')],
           draft.map((v, i) => [
@@ -325,6 +351,17 @@ function report(t, c, o) {
           away ? t('订单任务', 'Orders') : t('报表导出', 'Reports'),
           n < 0 ? 'CSV' : 'JOB 021',
         ) +
+        (away
+          ? `<div class="job-queue">${row(product(0, t, '#IN-1852'), chip(t('待复核', 'Review')))}${row(product(2, t, '#IN-1854'), chip(t('已完成', 'Done'), 'ok'))}</div>`
+          : fileCard(
+              t('订单明细.csv', 'orders.csv'),
+              c
+                ? t('年度流水 · 86,400 行', 'Annual ledger · 86,400 rows')
+                : t('今日汇总 · 240 行', 'Today · 240 rows'),
+            )) +
+        (n >= 0 && c
+          ? progress([t('汇总', 'Collect'), t('生成', 'Build'), t('校验', 'Verify')], n)
+          : '') +
         (n < 0
           ? info(
               c
@@ -384,8 +421,8 @@ function pickup(t, c, o) {
           t('海湾展馆', 'Bay Hall'),
           c ? t('寻找咖啡馆', 'Find café') : t('北门接驾', 'North pickup'),
         ) +
-        `<div class="city plan${o}"><span class="road">${t('滨海路', 'Bay Rd')}</span><span class="me">${t('你', 'You')}</span>
- ${marks.map((name, i) => `<button data-do="p${i}" class="pin pin${i} ${pick === 'p' + i ? 'selected' : ''}" aria-label="${o || i < 2 ? name : t('商铺', 'Shop') + i}"><b>${'ABCD'[i]}</b>${o || i < 2 ? name : t('商铺', 'Shop')}</button>`).join('')}</div>` +
+        `<div class="city plan${o}">${street(pick)}<span class="road">${t('滨海路', 'Bay Rd')}</span><span class="me">${t('你', 'You')}</span>
+ ${marks.map((name, i) => `<button data-do="p${i}" aria-pressed="${pick === 'p' + i}" class="pin pin${i} ${pick === 'p' + i ? 'selected' : ''}" aria-label="${o || i < 2 ? name : t('商铺', 'Shop') + i}"><b>${'ABCD'[i]}</b>${o || i < 2 ? name : t('商铺', 'Shop')}</button>`).join('')}</div>` +
         (pick
           ? status(
               marks[+pick[1]] +
@@ -424,23 +461,28 @@ function search(t, c, o, refresh, d) {
       return (
         headline(
           t('地点搜索', 'Find places'),
-          o ? t('地点建议', 'Suggestions') : t('历史', 'Recent'),
+          all
+            ? t('全部结果', 'All results')
+            : o
+              ? t('地点建议', 'Suggestions')
+              : t('历史', 'Recent'),
         ) +
         (pick >= 0
-          ? info(names[pick] + ' · ' + (pick + 1) * 200 + ' m') +
+          ? `<div class="destination">${pick === 0 ? books() : pick === 1 ? merch : coast()}<div>${heading(names[pick])}<small>${[t('图书 · 文创', 'Books & gifts'), t('手冲 · 甜点', 'Coffee & pastry'), t('步道 · 海景', 'Trail & coast')][pick]}　·　${(pick + 1) * 200} m</small></div></div>` +
             btn('back', t('返回结果', 'Back to matches'))
           : row(
-              `<input class="place" aria-label="${t('关键词', 'Query')}" data-field="q" maxlength="32" value="${esc(d.query)}">`,
-              btn('find', t('查看全部', 'See all'), 'primary'),
+              icon('search', 18) +
+                `<input class="place"  aria-label="${t('关键词', 'Query')}" data-field="q" maxlength="32" value="${esc(d.query)}">`,
+              btn('find', all ? t('返回', 'Back') : t('查看全部', 'See all'), 'primary'),
             ) +
-            `<div class="hits">${group(...hits.map((x) => tile('p' + x.i, x.s, (x.i + 1) * 200 + ' m'))) || ''}${!hits.length ? info(t('暂无匹配，请调整输入或查看全部。', 'No matches. Edit or see all.')) : ''}</div>` +
+            `<div class="hits">${group(...hits.map((x) => `<button class="location-row" data-do="p${x.i}"><i>${[books(), merch, coast()][x.i]}</i><span><b>${x.s}</b><small>${t('步行约 ', 'Walk ')}${[3, 6, 9][x.i]} min</small></span><span>${(x.i + 1) * 200} m</span>${icon('next', 15)}</button>`)) || ''}${!hits.length ? info(t('暂无匹配，请调整输入或查看全部。', 'No matches. Edit or see all.')) : ''}</div>` +
             (!o && !all && !d.removed ? btn('remove', t('移除历史', 'Clear recent')) : ''))
       )
     },
     (k) => {
       if (k === 'back') pick = -1
       else if (k === 'remove') d.removed = true
-      else if (k === 'find') all = true
+      else if (k === 'find') all = !all
       else pick = +k[1]
     },
     {
@@ -454,7 +496,8 @@ function search(t, c, o, refresh, d) {
   )
 }
 function inbox(t, c, o) {
-  let start = false,
+  let lastRead = -1,
+    start = false,
     seen = new Set(),
     opened = false
   const like = (i) => t('读者 ', 'Reader ') + i + t(' 赞了你的游记', ' liked your post')
@@ -462,9 +505,9 @@ function inbox(t, c, o) {
     () =>
       headline(t('消息中心', 'Inbox'), t('未读 ', 'Unread ') + (start ? 6 - seen.size : 0)) +
       (!start
-        ? btn('start', t('生成 6 条消息', 'Generate 6 events'), 'primary')
-        : `<div class="messages">${!o ? btn('expand', t('游记点赞 × 5', 'Post likes × 5') + ' · ' + (opened ? '−' : '+')) : ''}
- ${(o ? [1, 2, 3, 4, 5, 0] : opened ? [0, 1, 2, 3, 4, 5] : [0]).map((i) => `<button data-do="msg${i}" class="${seen.has(i) ? 'read' : ''}">${i ? like(i) : '✦ ' + t('改签待确认 · 08:20', 'Schedule change · 08:20')}<b>${seen.has(i) ? '✓' : '●'}</b></button>`).join('')}</div>` +
+        ? `<div class="mail-intro">${letter}<h3>${t('回到旅行社区', 'Back to your travel feed')}</h3><p>${t('离开时有新的互动和行程更新。', 'New activity and trip updates arrived while you were away.')}</p>${btn('start', t('接收 6 条新消息', 'Get 6 new messages'), 'primary')}</div>`
+        : `<div class="messages">${!o ? btn('expand', t('游记点赞 × 5', 'Post likes × 5') + ' · ' + t('未读 ', 'Unread ') + (5 - [...seen].filter(Boolean).length) + ' · ' + (opened ? '−' : '+')) : ''}
+ ${(o ? [1, 2, 3, 4, 5, 0] : opened ? [0, 1, 2, 3, 4, 5] : [0]).map((i) => `<button data-do="msg${i}" class="${seen.has(i) ? 'read' : ''} ${i === lastRead ? 'just-read' : ''}">${i ? face(String(i)) : `<i>${icon('time', 19)}</i>`}<span>${i ? like(i) : '✦ ' + t('改签待确认 · 08:20', 'Schedule change · 08:20')}<small>${i ? t('社区互动', 'Travel community') : t('出行提醒', 'Trip notice')} · 0${i ? 9 : 8}:${i ? 40 - i : 15}</small></span><b>${seen.has(i) ? '✓' : '●'}</b></button>`).join('')}</div>` +
           (seen.has(0)
             ? success(
                 t(
@@ -481,7 +524,10 @@ function inbox(t, c, o) {
     (k) => {
       if (k === 'start') start = true
       else if (k === 'expand') opened = !opened
-      else seen.add(+k.slice(3))
+      else {
+        lastRead = +k.slice(3)
+        seen.add(lastRead)
+      }
     },
   )
 }
@@ -499,7 +545,10 @@ function feed(t, c, o) {
         c ? t('寻找夕阳摄影', 'Find sunset') : t('寻找闭馆消息', 'Find closure'),
         t('尝试 ', 'Tries ') + tried,
       ) +
-      `<div class="feed ${o ? 'photos' : ''}">${posts.map((s, i) => `<button data-do="post${i}">${o || i === pick ? `<i class="pic scene${i}"></i>` : ''}<span>${s}</span>${icon('out', 14)}</button>`).join('')}</div>` +
+      `<div class="feed ${o ? 'photos' : ''}">${posts.map((s, i) => `<button data-do="post${i}" aria-pressed="${i === pick}">${o ? (i ? coast(i) : books()) : ''}<span>${s}<small>${i ? t('旅行随笔', 'Journal') : t('社区公告', 'Notice')} · 0${9 - i}:20</small></span>${o ? '' : icon('next', 14)}</button>`).join('')}</div>` +
+      (pick < 0
+        ? ''
+        : `<div class="post-detail">${pick ? coast(pick) : books()}<p>${[t('本周六全天维护，周日 9 点恢复开放。', 'Closed Saturday for repairs. Reopens Sunday at 9.'), t('清晨的海风和白色灯塔。', 'Morning air beside the lighthouse.'), t('傍晚六点，太阳沉进海湾。', 'The sun sets over the bay at six.')][pick]}</p></div>`) +
       (pick < 0
         ? ''
         : status(
@@ -523,10 +572,10 @@ function empty(t, c, o) {
         c && state !== 2 ? t('筛选 · 24 小时', 'Open 24h') : t('全部', 'All'),
       ) +
       (state === 2
-        ? success(t('已显示 1 条收藏 · 海岸书店', 'One saved place · Seaside Books'))
+        ? `<div class="discover">${books()}${success(t('已显示 1 条收藏 · 海岸书店', 'One saved place · Seaside Books'))}</div>`
         : state === 1
-          ? tile('save', t('海岸书店', 'Seaside Books'), t('点击收藏', 'Tap to save'))
-          : `<div class="project">${icon('book', 34)}${heading(c ? t('没有符合条件的收藏', 'No matches') : t('还没有收藏', 'Nothing saved yet'))}${btn('act', o ? t('清除筛选', 'Clear filters') : t('去发现', 'Explore'), 'primary')}</div>` +
+          ? `<div class="discover">${books()}${tile('save', t('海岸书店', 'Seaside Books'), icon('book', 16) + t('点击收藏', 'Tap to save'))}</div>`
+          : `<div class="project"><div class="blank-art">${icon(c ? 'search' : 'book', 33)}</div>${heading(c ? t('没有符合条件的收藏', 'No matches') : t('还没有收藏', 'Nothing saved yet'))}<p>${c ? t('当前只看全天营业的地点。', 'Only places open 24 hours are shown.') : t('在地点详情点收藏，就能在这里找到它。', 'Bookmark a place to keep it here.')}</p>${btn('act', o ? t('清除筛选', 'Clear filters') : t('去发现', 'Explore'), 'primary')}</div>` +
             (state === 3
               ? info(
                   c
@@ -555,13 +604,18 @@ function hotel(t, c, o) {
   return fn(
     () =>
       headline(t('海角旅店', 'Cape Hotel'), t('2 晚 · 含税', '2 nights incl. tax')) +
+      `<div class="room-art">${room}<span>${t('海景大床房 · 32 m²', 'Ocean king · 32 m²')}</span></div>` +
       group(...rates.map((r, i) => tile('r' + i, o ? terms[i] : r, o ? r : terms[i], pick === i))) +
       (pick < 0
         ? info(t('选择一档房价，查看取消成本。', 'Select a rate to check cancellation.'))
-        : row(
-            t('合计 ', 'Total ') + rates[pick],
-            btn('cancel', t('模拟提前一天取消', 'Cancel a day ahead'), 'primary'),
-          )) +
+        : `<div class="booking srow"><b>${t('合计 ', 'Total ') + rates[pick]}</b>` +
+          btn(
+            'cancel',
+            cancel ? t('已取消', 'Cancelled') : t('模拟提前一天取消', 'Cancel a day ahead'),
+            'primary',
+            cancel ? 'disabled' : '',
+          ) +
+          '</div>') +
       (cancel
         ? status(
             t('实际损失 ', 'Loss ') +
@@ -589,7 +643,8 @@ function plate(t, c, o) {
   return fn(
     () =>
       headline(t('演示编号 ', 'Sample ') + target, t('切换 ', 'Switches ') + manual) +
-      `<div class="plate">${Array.from(target, (v, i) => `<b class="${chars[i] && chars[i] !== v ? 'wrong' : ''}">${chars[i] || '·'}</b>`).join('')}</div>` +
+      `<div class="plate">${Array.from(target, (v, i) => `<b class="${i === chars.length ? 'current' : i === chars.length - 1 ? 'fresh' : ''} ${chars[i] && chars[i] !== v ? 'wrong' : ''}">${chars[i] || '·'}</b>`).join('')}</div>` +
+      '<div class="keypad">' +
       tools(...sets.map((s, i) => choose('g' + i, s.slice(0, 3), i === g))) +
       tools(
         ...Array.from(sets[g], (v) =>
@@ -602,6 +657,7 @@ function plate(t, c, o) {
           chars ? 'aria-label="Backspace"' : 'disabled aria-label="Backspace"',
         ),
       ) +
+      '</div>' +
       status(
         t('点击 ', 'Taps ') +
           taps +
@@ -634,7 +690,11 @@ function offline(t, c, o, refresh, draft) {
   return fn(
     () =>
       headline(t('本地对话', 'Local chat'), online ? t('在线', 'Online') : t('断网', 'Offline')) +
-      `<textarea aria-label="${t('留言', 'Message')}" data-field="message" rows="2" maxlength="160" ${state ? 'readonly' : ''}>${esc(value)}</textarea>` +
+      `<div class="conversation"><small>${c ? t('15 分钟前', '15 min ago') : '14:30'}</small><div>${face('B')}<span class="bubble">${c ? t('现在可以出发了吗？', 'Can you leave now?') : t('推荐你去海岸书店看看。', 'Try Seaside Books!')}</span></div>
+      ${state ? `<div class="sent"><span class="bubble out">${esc(value)}</span><small>${state === 1 ? t('待发送', 'Queued') : t('已送达', 'Delivered')}</small></div>` : ''}</div>` +
+      (state
+        ? ''
+        : `<textarea aria-label="${t('留言', 'Message')}" data-field="message" rows="2" maxlength="160">${esc(value)}</textarea>`) +
       (state === 2
         ? status(
             t('模拟送达 1 次', 'Delivered once') +
@@ -649,6 +709,7 @@ function offline(t, c, o, refresh, draft) {
                   'send',
                   online && o ? t('确认发送', 'Confirm send') : t('发送', 'Send'),
                   'primary',
+                  value.trim() ? '' : 'disabled',
                 ),
           ) +
           info(
@@ -676,7 +737,18 @@ function offline(t, c, o, refresh, draft) {
         attempted = !!o
       }
     },
-    { input: (_, v) => (draft[c] = value = v) },
+    {
+      input: (_, v, el) => {
+        draft[c] = value = v
+        const send = el.querySelector('[data-do=send]')
+        if (send) send.disabled = !v.trim()
+        const notice = el.querySelector('.receipt')
+        if (notice)
+          notice.textContent = v.trim()
+            ? t('草稿 · 对方还没收到', 'Draft · No delivery yet')
+            : t('需要输入内容', 'Enter a message')
+      },
+    },
   )
 }
 function sale(t, c, o) {
@@ -687,7 +759,8 @@ function sale(t, c, o) {
   return fn(
     () =>
       headline(t('限时活动', 'Flash sale'), ['09:45', '10:00', '10:05'][step]) +
-      `<div class="deal">${icon('bolt', 30)}<div>${heading(t('随行杯', 'Travel cup'))}<strong>¥ 39</strong></div>${small([t('10:00 开售', 'Starts 10:00'), t('剩余 1 件', '1 left'), t('已售罄', 'Sold out')][step])}</div>` +
+      `<div class="deal">${merch}<div><small>INK GOODS</small>${heading(t('随行杯', 'Travel cup'))}<strong>¥ 39</strong></div><span class="shop-timer">${[t('10:00 开售', 'Starts 10:00'), t('剩余 1 件', '1 left'), t('已售罄', 'Sold out')][step]}</span></div>` +
+      progress(['09:45', '10:00', '10:05'], step) +
       row(
         btn('tick', t('推进时间', 'Advance time'), '', step === 2 ? 'disabled' : ''),
         btn(
@@ -707,7 +780,7 @@ function sale(t, c, o) {
         ? success(t('模拟购买成功，库存已更新。', 'Simulated purchase. Stock updated.'))
         : attempted
           ? info(t('开售前无法下单。', 'Too early to purchase.'), 'warn')
-          : remind
+          : remind && step < 2
             ? info(
                 step
                   ? t('开场提醒已触发，尚未购买。', 'Reminder fired. No purchase made.')
@@ -736,7 +809,7 @@ function membership(t, c, o) {
         net = discount - 18
       return (
         headline(t('月度会员', 'Monthly plan'), '¥18 / ' + t('月', 'mo')) +
-        info(t('每次抵扣 ¥4，每月前 6 次适用。', 'Save ¥4 per eligible visit, up to 6 a month.')) +
+        `<div class="member"><small>INK　/　PLUS</small><b>${t('本月可抵扣', 'Monthly discount')}　¥${discount}</b><span>${t('每次抵扣 ¥4，每月前 6 次适用。', '¥4 per visit for the first 6 visits.')}</span></div>` +
         row(
           t('每月使用次数', 'Visits per month'),
           tools(
@@ -745,9 +818,9 @@ function membership(t, c, o) {
             btn('plus', '+', '', n >= 9 ? 'disabled' : ''),
           ),
         ) +
-        `<div class="uses">${Array.from({ length: 9 }, (_, i) => `<i class="${i < n ? (i < 6 ? 'eligible' : 'over') : ''}"></i>`).join('')}</div>` +
+        `<div class="uses">${Array.from({ length: 9 }, (_, i) => `<i class="stamp ${i === n - 1 ? 'new' : ''} ${i < n ? (i < 6 ? 'eligible' : 'over') : ''}"></i>`).join('')}</div>` +
         (o || reveal
-          ? row('¥' + discount + ' − ¥18', heading((net < 0 ? '−' : '+') + '¥' + Math.abs(net))) +
+          ? `<div class="net srow"><span>¥${discount} − ¥18</span><b>${(net < 0 ? '−' : '+') + '¥' + Math.abs(net)}</b></div>` +
             status(
               n > 6
                 ? t('第 7 次起优惠不再增加。', 'No additional saving after six.')
@@ -781,15 +854,9 @@ function services(t, c, o) {
       ) +
       `<div class="provider">${[...people]
         .sort((a, b) => (o ? parseFloat(b[1]) - parseFloat(a[1]) : a[2] - b[2]))
-        .map(([key, rating, time, cost]) =>
-          tile(
-            key,
-            t('师傅 ', 'Pro ') + key + '　★ ' + rating + t(' 评', ' reviews'),
-            (c ? t('周六 ', 'Sat ') + { A: '09:00', C: '11:00', B: '14:00' }[key] : time + ' min') +
-              '　¥' +
-              cost,
-            picked === key,
-          ),
+        .map(
+          ([key, rating, time, cost]) =>
+            `<button class="pick ${picked === key ? 'picked' : ''}" data-do="${key}" aria-pressed="${picked === key}">${face(key)}<span><b>${t('师傅 ', 'Pro ')}${key}</b><small><i>★</i> ${rating}${t(' 评', ' reviews')}</small></span><span><b>${c ? t('周六 ', 'Sat ') + { A: '09:00', C: '11:00', B: '14:00' }[key] : time + ' min'}</b><small>¥${cost}</small></span></button>`,
         )
         .join('')}</div>` +
       (picked

@@ -1,9 +1,20 @@
+import { psychLabs } from './psych-labs.js'
+import {
+  bar,
+  beforeDraw,
+  feedback,
+  chip,
+  product,
+  progress,
+  fileCard,
+  springCover,
+} from './workspace.js'
 import { ticketLab } from './rail.js?v=4'
 import { icon } from './art.js?v=4'
 
 import { esc, btn, info, row, heading, table, fn } from './sim-ui.js'
-import { scenarios } from './scenarios.js?v=4'
-import { labs } from './content.js?v=4'
+import { scenarios } from './scenarios.js?v=5'
+import { labs } from './content.js?v=5'
 const ord = (i) => `#IN-${1852 + i}`
 const amount = (i) => `¥${[256, 896, 258, 120, 859, 650, 480, 620, 760, 228, 121, 699][i]}`
 function selection(t, c, o) {
@@ -20,7 +31,8 @@ function selection(t, c, o) {
     () => {
       const scope = t('已选', 'Selected') + ' ' + set.size + ' / 12'
       return (
-        row(heading(t('订单列表', 'Orders')), `<strong>${scope}</strong>`) +
+        `<div class="picked srow">${heading(t('订单列表', 'Orders'))}<strong>${scope}</strong></div>
+<div class="scope-view"><span>${t('影响范围', 'Scope')}</span><div>${Array.from({ length: 12 }, (_, i) => `<i class="${set.has(i) ? 'on' : tagged.has(i) ? 'tagged' : ''}"></i>`).join('')}</div><b>¥${[...set].reduce((sum, i) => sum + Number(amount(i).slice(1)), 0).toLocaleString('en-US')}</b></div>` +
         table(
           [
             checkbox('page', count() === 4),
@@ -30,9 +42,9 @@ function selection(t, c, o) {
           ],
           ids().map((i) => [
             checkbox(i, set.has(i)),
-            ord(i),
+            product(i, t, ord(i)),
             amount(i),
-            tagged.has(i) ? '✓ ' + t('已标记', 'Tagged') : t('待处理', 'Pending'),
+            tagged.has(i) ? chip(t('已标记', 'Tagged'), 'ok') : chip(t('待处理', 'Pending')),
           ]),
         ) +
         row(
@@ -118,7 +130,14 @@ function forms(t, c, o, refresh, draft) {
   const visible = () => (o ? [step * 2, step * 2 + 1] : [0, 1, 2, 3])
   return fn(
     () =>
-      heading(t('配送规则', 'Shipping rule') + (o ? ' · ' + (step + 1) + ' / 2' : '')) +
+      row(
+        heading(t('配送规则', 'Shipping rule')),
+        chip(submitted ? t('已保存', 'Saved') : t('草稿', 'Draft'), submitted ? 'ok' : 'idle'),
+      ) +
+      (o
+        ? progress([t('仓库信息', 'Origin'), t('配送范围', 'Service area')], submitted ? 2 : step)
+        : '') +
+      `<div class="route-preview"><span>${icon('bag', 16)}${esc(values[1]) || t('发货仓库', 'Warehouse')}</span><i></i>${icon('arrow', 16)}<span>${esc(values[2]) || t('配送区域', 'Region')}</span></div>` +
       (o && step ? `<div class="prior">${esc(values[0])} · ${esc(values[1])}</div>` : '') +
       `<div class="fields">${visible()
         .map(
@@ -166,6 +185,12 @@ function forms(t, c, o, refresh, draft) {
     {
       input: (field, val, el) => {
         values[+field] = val
+        if (field === '1' || field === '2') {
+          const preview = el.querySelectorAll('.route-preview span')[+field - 1]
+          preview.lastChild.textContent = val || names[field]
+        }
+        el.querySelector('.chip').className = 'chip idle'
+        el.querySelector('.chip').textContent = t('草稿', 'Draft')
         el.querySelector('.receipt')?.remove()
         el.querySelector('[data-field="' + field + '"]').setAttribute('aria-invalid', 'false')
       },
@@ -192,15 +217,19 @@ function surfaces(t, c, o, refresh, draft) {
         table(
           [t('订单号', 'Order'), t('金额', 'Amount'), t('详情', 'Details')],
           [0, 1, 2].map((i) => [
-            ord(i),
+            product(i, t, ord(i)),
             amount(i),
-            btn('view' + i, (confirmed.has(i) ? '✓ ' : '') + t('查看', 'View')),
+            btn(
+              'view' + i,
+              confirmed.has(i) ? t('已核对', 'Reviewed') : t('核对', 'View'),
+              confirmed.has(i) ? 'verified' : '',
+            ),
           ]),
         )
       if (current < 0) return list + info(t('选择订单查看详情。', 'Select an order for details.'))
       const content =
         row(heading(ord(current)), btn('dismiss', icon('close', 16), '', 'aria-label="Close"')) +
-        `<div class="amount">${amount(current)}</div><p>${t('普通配送 · 等待核对', 'Standard delivery · Review')}</p>` +
+        `<div class="detail-goods">${product(current, t, t('商品明细', 'Item'))}<b>× 1</b></div><div class="amount">${amount(current)}</div><p>${t('普通配送 · 等待核对', 'Standard delivery · Review')}</p>` +
         (o === 2
           ? `<label>${t('内部备注（自动保留）', 'Internal note (auto-saved)')}<input data-field="note" value="${esc(notes[current])}" maxlength="55" placeholder="${t('添加备注', 'Add a note')}"></label>`
           : '') +
@@ -228,8 +257,12 @@ function surfaces(t, c, o, refresh, draft) {
       after: (el, key) => {
         if (key)
           el.querySelector(
-            current >= 0 ? '[data-do=dismiss]' : '[data-do=view' + last + ']',
-          )?.focus()
+            key === 'adjacent'
+              ? '[data-do=adjacent]'
+              : current >= 0
+                ? '[data-do=dismiss]'
+                : '[data-do=view' + last + ']',
+          )?.focus({ preventScroll: true })
       },
     },
   )
@@ -263,7 +296,10 @@ function filters(t, c, o, refresh) {
         (i) => (!applied[0] || i % 2 === 0) && (!applied[1] || i < 2),
       )
       return (
-        row(heading(t('筛选订单', 'Filter orders')), t('请求 ', 'Requests ') + requests) +
+        row(
+          heading(t('筛选订单', 'Filter orders')),
+          chip(t('请求 ', 'Requests ') + requests, 'idle'),
+        ) +
         row(
           row(
             ...names.map((name, i) =>
@@ -286,14 +322,14 @@ function filters(t, c, o, refresh) {
             : dirty
               ? t('条件已修改，请点击查询', 'Unapplied changes. Select Apply.')
               : t('当前结果 ', 'Results ') + rows.length + (c ? ' · 1.4 s' : ' · 0.1 s'),
-          dirty ? 'warn' : '',
+          busy ? 'busy' : dirty ? 'warn' : '',
         ) +
         table(
           [t('订单号', 'Order'), t('区域', 'Region'), t('状态', 'Status')],
           rows.map((i) => [
-            ord(i),
+            product(i, t, ord(i)),
             i % 2 ? t('华北', 'North') : names[0],
-            i < 2 ? names[1] : t('已发货', 'Sent'),
+            i < 2 ? chip(names[1]) : chip(t('已发货', 'Sent'), 'ok'),
           ]),
         )
       )
@@ -315,33 +351,60 @@ function filters(t, c, o, refresh) {
 }
 
 function batch(t, c, o) {
-  let phase = 0
+  let phase = 0,
+    page = 0
+  const faults = [24, 51, 113, 157, 228, 277, 301, 412, 502, 534, 569, 592, 657, 688, 746, 808, 939]
+  const fixed = new Set()
+  const checkRows = () => {
+    const shown = faults.slice(page * 3, page * 3 + 3)
+    return `<div class="fix-preview">
+      <div class="srow"><b>${t('缺失编号', 'Missing IDs')}</b><small>${t('已补齐 ', 'Filled ')}${fixed.size} / 17</small></div>
+      ${table(
+        [t('行号', 'Row'), t('商品编号', 'SKU'), t('匹配商品库', 'Catalog')],
+        shown.map((n) => [
+          n,
+          fixed.has(n) ? 'IN-' + (2010 + n) : '—',
+          fixed.has(n)
+            ? chip(t('已补齐', 'Fixed'), 'ok')
+            : btn('fix' + n, t('补齐', 'Match'), 'align-sku'),
+        ]),
+      )}
+      <div class="srow"><small>${page * 3 + 1}–${page * 3 + shown.length} / 17</small>${row(btn('earlier', icon('prev', 15), '', `aria-label="${t('上一页', 'Previous')}" ${!page ? 'disabled' : ''}`), btn('later', icon('next', 15), '', `aria-label="${t('下一页', 'Next')}" ${page === 5 ? 'disabled' : ''}`))}</div>
+    </div>`
+  }
   return fn(
     () => {
       const active = phase === 3 ? 1000 : phase && !o ? 983 : 0
       const passed = phase === 3 ? 1000 : phase ? 983 : 0
       const labels = [
         t('模拟导入', 'Run import'),
-        t('修复 17 条', 'Fix 17 rows'),
+        t('批量补齐剩余 ' + (17 - fixed.size) + ' 条', 'Match remaining ' + (17 - fixed.size)),
         o ? t('重新校验 1,000 条', 'Recheck 1,000') : t('重试 17 条', 'Retry 17'),
         t('重新体验', 'Start over'),
       ]
       return (
-        heading(c ? 'prices.csv' : 'products.csv') +
+        fileCard(
+          c ? 'prices.csv' : 'products.csv',
+          c
+            ? t('整批调价 · 1,000 行', 'Batch pricing · 1,000 rows')
+            : t('商品档案 · 1,000 行', 'Catalog · 1,000 rows'),
+        ) +
+        progress([t('校验', 'Check'), t('修复', 'Repair'), t('发布', 'Publish')], phase) +
         `<div class="track" style="background:${phase ? '#ffad85' : '#e7edfa'}"><div style="width:${passed / 10}%"></div></div>
  <div class="figures">${[t('记录总数', 'Rows'), t('校验通过', 'Validated'), t('实际生效', 'Active')].map((a, i) => `<div>${a}<b>${[1000, passed, active][i].toLocaleString('en-US')}</b></div>`).join('')}</div>` +
         info(
           [
             t('模拟文件中有 17 条缺少必填字段。', '17 rows have missing fields.'),
             t(
-              '第 24 行等 17 条缺少商品编号。请补齐编号。',
-              '17 missing IDs, including row 24. Enter the product IDs.',
+              '可从商品库逐条补齐编号，也可批量匹配。补齐后需重新提交。',
+              'Match IDs individually or in bulk. Resubmit after matching.',
             ),
             t('编号已补齐，等待再次提交。', 'IDs corrected. Ready to resubmit.'),
             t('全部生效，无重复记录。', 'All rows active. No duplicates.'),
           ][phase],
           phase === 1 ? 'warn' : phase === 3 ? 'success' : '',
         ) +
+        (phase > 0 && phase < 3 ? checkRows() : '') +
         (c && !o && phase > 0
           ? info(
               t(
@@ -354,7 +417,23 @@ function batch(t, c, o) {
         btn('step', labels[phase], 'primary')
       )
     },
-    () => (phase = (phase + 1) % 4),
+    (key) => {
+      if (key === 'earlier' || key === 'later') {
+        page += key === 'later' ? 1 : -1
+        return
+      }
+      if (key.startsWith('fix')) {
+        fixed.add(+key.slice(3))
+        if (fixed.size === faults.length) phase = 2
+        return
+      }
+      if (phase === 1) faults.forEach((n) => fixed.add(n))
+      phase = (phase + 1) % 4
+      if (!phase) {
+        fixed.clear()
+        page = 0
+      }
+    },
   )
 }
 
@@ -386,6 +465,7 @@ function undo(t, c, o) {
       if (state === 2)
         return (
           heading(t('项目已移除', 'Project removed')) +
+          `<div class="removed">${icon('trash', 22)}${name} · 8 ${t('份附件', 'files')}</div>` +
           (c
             ? info(
                 t(
@@ -403,7 +483,7 @@ function undo(t, c, o) {
         )
       return (
         heading(t('项目管理', 'Projects')) +
-        `<div class="project">${icon('layers', 36)}<h3>${name}</h3><p>8 ${t('份附件', 'attachments')}</p>${btn('remove', label, 'danger')}</div>` +
+        `<div class="portfolio project">${springCover}<div class="srow"><div><h3>${name}</h3><p>8 ${t('份附件 · 设计组', 'files · Design')}</p></div>${btn('remove', icon('trash', 15) + label, 'danger')}</div></div>` +
         info(
           state === 3
             ? t('已恢复项目与 8 份附件。', 'Project and 8 attachments restored.')
@@ -428,13 +508,23 @@ function undo(t, c, o) {
 
 export function simulator(el, id, context, option, t, draft) {
   if (labs[id].id === 'type') return ticketLab(el, context, option, t, draft)
-  const state = { selection, forms, surfaces, filters, import: batch, undo, ...scenarios }[
-    labs[id].id
-  ](t, context, option, () => draw(), draft)
+  const state = {
+    selection,
+    forms,
+    surfaces,
+    filters,
+    import: batch,
+    undo,
+    ...psychLabs,
+    ...scenarios,
+  }[labs[id].id](t, context, option, () => draw(), draft)
   function draw(key) {
     const focusKey = el.contains(document.activeElement) ? document.activeElement.dataset.do : null
     const previous = el.querySelector('.receipt')?.textContent
-    el.innerHTML = state.draw()
+    const cache = beforeDraw(el)
+    el.dataset.scene = labs[id].id
+    el.innerHTML = bar(el.dataset.scene, t) + state.draw()
+    if (key || cache.size || el.dataset.scene === 'filters') feedback(el, key, cache)
     const notice = el.querySelector('.receipt')
     if (
       key &&
@@ -452,9 +542,21 @@ export function simulator(el, id, context, option, t, draft) {
     if (focusKey) el.querySelector('[data-do="' + focusKey + '"]')?.focus({ preventScroll: true })
     state.after?.(el, key)
   }
+  el.onkeydown = (e) => {
+    if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return
+    const action = { forms: 'submit', search: 'find' }[el.dataset.scene]
+    if (action) {
+      e.preventDefault()
+      el.querySelector('[data-do=' + action + ']')?.click()
+    }
+  }
   el.onclick = (e) => {
     const control = e.target.closest('[data-do]')
-    if (!control) return
+    if (!control) {
+      const tr = e.target.closest('tbody tr')
+      tr?.querySelector('input[type=checkbox],button[data-do^=view]')?.click()
+      return
+    }
     const key = control.dataset.do
     state.click(key)
     draw(key)

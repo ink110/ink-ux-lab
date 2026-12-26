@@ -1,3 +1,4 @@
+import { psychology } from './psychology.js'
 import { cases } from './cases.js?v=4'
 // Each pair is [Chinese, English]. A condition points to the matching option by index.
 export const groups = [
@@ -404,4 +405,5 @@ export const labs = [
     ],
   },
   ...cases,
+  ...psychology,
 ]

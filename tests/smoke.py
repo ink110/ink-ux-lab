@@ -30,7 +30,7 @@ def test(page, width):
     expect(find(".welcome")).to_be_visible()
     expect(find("nav [aria-current]")).to_have_attribute("href", "#home")
     find('.start-path[href="#labs"]').click()
-    expect(find(".labcard")).to_have_count(24)
+    expect(find(".labcard")).to_have_count(30)
     expect(find(".import-preview output")).to_have_text("983")
     action("preview", 1)
     expect(find(".import-preview output")).to_have_text("0")
@@ -38,7 +38,7 @@ def test(page, width):
     action("preview", 0)
     expect(find(".import-preview output")).to_have_text("983")
     action("audience", 1)
-    expect(find(".labcard")).to_have_count(12)
+    expect(find(".labcard")).to_have_count(15)
     action("star", 0)
     action("saved")
     expect(find(".labcard")).to_have_count(1)
@@ -104,6 +104,12 @@ def test(page, width):
     go("lab/import")
     do("step")
     expect(find(".figures b").last).to_have_text("983")
+    do("fix24")
+    expect(find(".fix-preview")).to_contain_text("IN-2034")
+    do("later")
+    do("fix157")
+    do("earlier")
+    expect(find(".fix-preview")).to_contain_text("2 / 17")
     do("step")
     do("step")
     expect(find(".figures b").last).to_have_text("1,000")
@@ -135,16 +141,18 @@ def test(page, width):
     assert download.suggested_filename == "ink-review-undo-zh.md"
     assert document.count("- [x]") == 1 and document.count("- [ ]") == 2
     for scope, segment in (("-2", "b2b"), ("-3", "consumer")):
-        find("#scope").select_option(scope)
-        expect(find(".checkgroup input")).to_have_count(36)
+        find("#scope").click()
+        page.locator('#ink-options [data-value="' + str(scope) + '"]').click()
+        expect(find(".checkgroup input")).to_have_count(45)
         with page.expect_download() as pending:
             action("download")
         doc = pending.value
         assert doc.suggested_filename == f"ink-review-{segment}-zh.md"
         assert doc.path().read_text().count("- [x]") == int(segment == "b2b")
-        assert doc.path().read_text().count("- [") == 36
-    find("#scope").select_option("-1")
-    expect(find(".checkgroup input")).to_have_count(72)
+        assert doc.path().read_text().count("- [") == 45
+    find("#scope").click()
+    page.locator('#ink-options [data-value="' + str("-1") + '"]').click()
+    expect(find(".checkgroup input")).to_have_count(90)
     action("copy")
     expect(find("#toast")).to_contain_text("已复制")
     action("clear")

@@ -1,8 +1,9 @@
-import { revealPage } from './motion.js?v=4'
-import { poster } from './previews.js?v=4'
-import { showWork } from './work.js?v=4'
+import { picker } from './picker.js'
+import { revealPage } from './motion.js?v=5'
+import { poster } from './previews.js?v=5'
+import { showWork } from './work.js?v=5'
 import { workCopy, guides } from './work-content.js?v=3'
-import { plain, labQuestions } from './plain-cards.js'
+import { plain, labQuestions } from './plain-cards.js?v=5'
 import {
   jobs,
   introduction,
@@ -10,18 +11,20 @@ import {
   toolGuide,
   trackNames as tracks,
   trackIntro,
-} from './guide.js?v=4'
+} from './guide.js?v=5'
 const audiences = [
   ['全部', 'All'],
   ['办公软件', 'Work apps'],
   ['日常应用', 'Everyday apps'],
 ]
-const side = (i) => (i < 12 ? 1 : 2)
+audiences.push(['设计心理学', 'Psychology'])
+const routes = ['all', 'b2b', 'consumer', 'psychology', 'saved']
+const side = (i) => labs[i].audience || (i < 12 ? 1 : 2)
 let audience = 0,
   mapIndex = 0
-import { labs, groups } from './content.js?v=4'
+import { labs, groups } from './content.js?v=5'
 import { icon, colors } from './art.js?v=4'
-import { simulator } from './experiments.js?v=4'
+import { simulator } from './experiments.js?v=5'
 
 const $ = (s) => document.querySelector(s)
 const main = $('main'),
@@ -129,26 +132,39 @@ function experiments() {
  <div class="intro"><div class="eyebrow"><i></i> INTERACTIVE UX LAB</div>
  <h1>${t('设计决策<span>实验室</span>', 'UX Decision <span>Lab</span>')}</h1>
  <p>${t('选一个场景，亲手试试两种设计。<br>从填写表格到预订酒店，看哪种做法更方便。', 'Pick a task and try two designs. From filling out a form to booking a hotel, see which one is easier.')}</p>
- <div class="row"><a class="btn blue" href="#lab/undo">${t('试试删除与撤销', 'Try undo')} ${icon('arrow', 19)}</a><a class="btn" href="#library/all">${icon('layers')}${t('全部 24 个实验', 'All 24 labs')}</a></div></div>
+ <div class="row"><a class="btn blue" href="#lab/undo">${t('试试删除与撤销', 'Try undo')} ${icon('arrow', 19)}</a><a class="btn" href="#library/all">${icon('layers')}${t('全部 30 个实验', 'All 30 labs')}</a></div></div>
  <section class="import-preview" aria-label="${t('批量导入预览', 'Import preview')}"></section>
  </div></section><section class="wrap library" id="library"></section>`
   preview(0)
   library()
 }
 function library() {
+  const matches = (i) =>
+    !audience ||
+    (audience === 4
+      ? stars.includes(i)
+      : audience === 3
+        ? !!labs[i].audience
+        : audience === side(i))
+  const topics = groups.map((g, n) => [
+    n,
+    n ? t(g) : t('全部主题', 'All topics'),
+    false,
+    labs.filter((l, i) => matches(i) && (!n || l.group === n)).length,
+  ])
+  const count = topics[filter][3]
   let items = labs
     .map((l, i) =>
-      (audience === 0 || audience === side(i)) &&
-      (filter === 0 || filter === l.group || (filter === 4 && stars.includes(i)))
+      matches(i) && (!filter || filter === l.group)
         ? `
- <article class="labcard" style="--bg:${colors[i][0]};--color:${colors[i][1]}"><a href="#lab/${l.id}"><div class="poster"><small>EXP. ${num(i)}</small>${poster(i, en)}</div>
+ <article class="labcard" style="--bg:${colors[i][0]};--color:${colors[i][1]}"><a href="#lab/${l.id}"><div class="poster"><small>EXP. ${num(i)}</small>${poster(i < 24 ? i : i + 20, en)}</div>
  <div class="summary"><h3>${t(l.title)}${icon('out', 19)}</h3><p>${t(l.desc)}</p><div class="metadata">${t(audiences[side(i)])} <span>${t(groups[l.group])}</span><span>${icon('time', 14)}${i === 2 ? '3' : '2'} min</span></div></div></a>${fave(i)}</article>`
         : '',
     )
     .join('')
   $('#library').innerHTML =
-    `<div class="section-head"><h2>${t('交互实验', 'Experiments')} <sup>${labs.filter((l, i) => (!audience || audience === side(i)) && (!filter || filter === l.group || (filter === 4 && stars.includes(i)))).length}</sup></h2><div class="filters">${tabs(audiences, audience, 'audience')}<select class="category" id="category" aria-label="${t('主题筛选', 'Topic filter')}">${groups.map((g, n) => '<option value="' + n + '" ' + (filter === n ? 'selected' : '') + '>' + (n ? t(g) : t('全部主题', 'All topics')) + '</option>').join('')}</select><button data-act="saved" aria-pressed="${filter === 4}">${icon('book', 15)}${t('收藏', 'Saved')}${stars.length ? ' ' + stars.length : ''}</button></div></div>
- <div class="cards">${items || `<div class="empty">${icon('book', 32)}<h3>${t('这里还没有收藏的实验', 'No saved experiments here')}</h3><p>${t('点击实验封面右上角的书签，在这台设备上保存。', 'Use the bookmark on a lab cover to save it on this device.')}</p><button class="btn" data-act="audience" data-i="0">${t('浏览全部', 'View all')}</button></div>`}</div>`
+    `<div class="section-head"><h2>${t('交互实验', 'Experiments')} <sup aria-live="polite">${count}</sup></h2><div class="filters"><div class="audiences">${tabs(audiences, audience, 'audience')}</div><div class="refine">${picker(t('主题筛选', 'Topic filter'), topics, filter, 'id="category"')}<button data-act="saved" aria-pressed="${audience === 4}">${icon('book', 15)}${t('收藏', 'Saved')}${stars.length ? ' ' + stars.length : ''}</button></div></div></div>
+ <div class="cards">${items || `<div class="empty">${icon('book', 32)}<h3>${filter ? t('这个主题下没有匹配的实验', 'No labs for this topic') : t('这里还没有收藏的实验', 'No saved experiments here')}</h3><p>${filter ? t('切换主题，或清除筛选查看全部实验。', 'Change topic or show all labs.') : t('点击实验封面右上角的书签，在这台设备上保存。', 'Use the bookmark on a lab cover to save it on this device.')}</p><button class="btn" data-act="audience" data-i="0">${t('浏览全部', 'View all')}</button></div>`}</div>`
   $('#category').onchange = (e) => {
     filter = +e.target.value
     library()
@@ -202,7 +218,8 @@ const range = () =>
         scope === -1 ||
         i === scope ||
         (scope === -2 && side(i) === 1) ||
-        (scope === -3 && side(i) === 2),
+        (scope === -3 && side(i) === 2) ||
+        (scope === -4 && labs[i].audience),
     )
 function markdown(list, ai = false) {
   const body = list
@@ -228,7 +245,7 @@ https://ink110.github.io/ink-ux-lab/${en ? '?lang=en' : ''}#lab/${labs[i].id}`,
 function checklist() {
   const ids = range()
   main.innerHTML = `<section class="wrap page narrow">${pageTitle('REVIEW CHECKLIST', t('设计评审清单', 'Review checklist'), t('逐项核对你的设计，进度保存在当前浏览器。可复制或下载 Markdown 文件。', 'Check your work. Progress stays in this browser. Copy or download your list as Markdown.'))}
- <div class="actions"><select aria-label="${t('选择实验', 'Select lab')}" id="scope"><option value="-1">${t('全部实验', 'All labs')}</option><option value="-2" ${scope === -2 ? 'selected' : ''}>${t(audiences[1])}</option><option value="-3" ${scope === -3 ? 'selected' : ''}>${t(audiences[2])}</option>${labs.map((l, i) => `<option value="${i}" ${scope === i ? 'selected' : ''}>${num(i)} · ${t(l.title)}</option>`).join('')}</select>
+ <div class="actions">${picker(t('选择实验', 'Select lab'), [[-1, t('全部实验', 'All labs')], [-2, t(audiences[1])], [-3, t(audiences[2])], [-4, t(audiences[3])], ...labs.map((l, i) => [i, num(i) + ' · ' + t(l.title)])], scope, 'id="scope"')}
  <button class="btn" data-act="clear">${icon('reset', 16)}${t('重置', 'Reset')}</button><button class="btn" data-act="download">${t('下载 .md', 'Save .md')}</button><button class="btn blue" data-act="copy">${icon('copy', 16)}${t('复制清单', 'Copy list')}</button></div>
  <div id="progress"></div>
  ${ids
@@ -248,6 +265,7 @@ function checklist() {
   $('#scope').onchange = (e) => {
     scope = +e.target.value
     checklist()
+    $('#scope').focus({ preventScroll: true })
   }
   main.querySelectorAll('input').forEach(
     (el) =>
@@ -330,7 +348,16 @@ function setupPeer() {
   }
   if (peerIndex === option || peerIndex >= l.options.length) peerIndex = option === 0 ? 1 : 0
   const label = (index, other) =>
-    `<b>${String.fromCharCode(65 + index)}</b>${l.options.length === 2 ? t(l.options[index]) : `<select data-side="${other ? 'other' : 'main'}" aria-label="${other ? t('第二个方案', 'Second design') : t('第一个方案', 'First design')}">${l.options.map((name, i) => `<option value="${i}" ${index === i ? 'selected' : ''} ${i === (other ? option : peerIndex) ? 'disabled' : ''}>${t(name)}</option>`).join('')}</select>`}`
+    `<b>${String.fromCharCode(65 + index)}</b>${
+      l.options.length === 2
+        ? t(l.options[index])
+        : picker(
+            other ? t('第二个方案', 'Second design') : t('第一个方案', 'First design'),
+            l.options.map((name, i) => [i, t(name), i === (other ? option : peerIndex)]),
+            index,
+            `data-side="${other ? 'other' : 'main'}"`,
+          )
+    }`
   $('.primary-sample .sample-name').innerHTML = label(option, false)
   $('.secondary-sample .sample-name').innerHTML = label(peerIndex, true)
   if (l.id === 'type') otherDraft.scale = draft.scale
@@ -369,7 +396,7 @@ main.addEventListener('change', (e) => {
     option = +e.target.value
     simulate()
   }
-  main.querySelector('select[data-side="' + side + '"]').focus({ preventScroll: true })
+  main.querySelector('button[data-side="' + side + '"]').focus({ preventScroll: true })
 })
 main.addEventListener('railsize', (e) => {
   if (dual) (e.target.id === 'sim' ? peer : sim)?.sync(e.detail)
@@ -437,7 +464,8 @@ function search() {
       l.situations,
       labQuestions[l.id],
       audiences[side(i)],
-      i < 12 ? 'B 端 B端 B2B' : 'C 端 C端 consumer',
+      l.audience ? ['心理学', 'psychology', l.cards.map((c) => c[0])] : [],
+      side(i) === 1 ? 'B 端 B端 B2B' : 'C 端 C端 consumer',
     ])
   })
   workCopy.forEach((w, i) =>
@@ -602,7 +630,7 @@ function render(keep = false) {
     stop = showWork(main, id, t, copy, toast)
   } else if (section === 'home') {
     const idx = page === 'map' ? Number(id) : 0
-    if (!keep) mapIndex = Number.isInteger(idx) && idx >= 0 && idx < 4 ? idx : 0
+    if (!keep) mapIndex = Number.isInteger(idx) && idx >= 0 && idx < tracks.length ? idx : 0
     zoom = 1
     home()
   } else if (page === 'checklist') {
@@ -613,8 +641,8 @@ function render(keep = false) {
       filter = 0
       audience = 0
     }
-    if (page === 'library' && ['b2b', 'consumer', 'all'].includes(id) && !keep) {
-      audience = ['all', 'b2b', 'consumer'].indexOf(id)
+    if (page === 'library' && routes.includes(id) && !keep) {
+      audience = routes.indexOf(id)
       filter = 0
     }
     experiments()
@@ -622,7 +650,7 @@ function render(keep = false) {
   if (previous && !keep) revealPage(previous)
   if (!keep) {
     if (page === 'library') $('#library').scrollIntoView()
-    else if (page === 'map' && id && /^(tools|[0-3])$/.test(id)) {
+    else if (page === 'map' && id && /^(tools|[0-4])$/.test(id)) {
       const target = $(id === 'tools' ? '#guide-tools' : '#guide-cards')
       target.scrollIntoView()
       target.focus({ preventScroll: true })
@@ -651,7 +679,7 @@ document.addEventListener('click', (e) => {
       e.preventDefault()
       if (link.hash.startsWith('#library')) $('#library')?.scrollIntoView()
       else if (link.hash === '#map/tools') $('#guide-tools')?.scrollIntoView()
-      else if (/^#map\/[0-3]$/.test(link.hash)) $('#guide-cards')?.scrollIntoView()
+      else if (/^#map\/[0-4]$/.test(link.hash)) $('#guide-cards')?.scrollIntoView()
       else scrollTo(0, 0)
     }
   }
@@ -702,14 +730,16 @@ document.addEventListener('click', (e) => {
       $('.tracks [aria-pressed=true]').focus({ preventScroll: true })
       break
     case 'saved':
-      filter = filter === 4 ? 0 : 4
+      audience = audience === 4 ? 0 : 4
+      filter = 0
+      history.replaceState(null, '', '#library/' + routes[audience])
       library()
       $('[data-act=saved]').focus({ preventScroll: true })
       break
     case 'audience':
       audience = i
       filter = 0
-      history.replaceState(null, '', '#library/' + ['all', 'b2b', 'consumer'][i])
+      history.replaceState(null, '', '#library/' + routes[i])
       library()
       $('.filters [aria-pressed=true]').focus({ preventScroll: true })
       break
@@ -783,7 +813,7 @@ document.addEventListener('click', (e) => {
       const file = new Blob([markdown(range()) + '\n'], { type: 'text/markdown;charset=utf-8' })
       const a = document.createElement('a')
       a.href = URL.createObjectURL(file)
-      a.download = `ink-review-${labs[scope]?.id || (scope === -2 ? 'b2b' : scope === -3 ? 'consumer' : 'all')}-${en ? 'en' : 'zh'}.md`
+      a.download = `ink-review-${labs[scope]?.id || (scope === -2 ? 'b2b' : scope === -3 ? 'consumer' : scope === -4 ? 'psychology' : 'all')}-${en ? 'en' : 'zh'}.md`
       document.body.append(a)
       a.click()
       a.remove()

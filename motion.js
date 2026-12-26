@@ -6,7 +6,7 @@ function animate(el, frames, duration = 260) {
   for (const a of el.getAnimations()) if (a.id === 'ink-move') a.cancel()
   el.animate(frames, { duration, easing: ease, id: 'ink-move' })
 }
-const sets = ['.seg', '.choice', '.kit-tabs', '.tracks', '.preview-switch', '.filters']
+const sets = ['.seg', '.choice', '.kit-tabs', '.tracks', '.preview-switch', '.audiences']
 function highlight(btn, old) {
   if (!btn || !old?.width || reduce.matches) return
   const box = btn.getBoundingClientRect()

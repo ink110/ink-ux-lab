@@ -58,7 +58,8 @@ def check(page, width, lang):
             expect(live).to_contain_text('2026-06-08')
             field('off').fill('2026-06-08')
             expect(live).to_contain_text('2026-06-09')
-            field('0.2').select_option('2')
+            field('0.2').click()
+            page.locator('#ink-options [data-value="' + str('2') + '"]').click()
             expect(find('.metrics b').last).to_have_text('2026-06-04')
             field('off').fill('2026-02-29')
             expect(cmd('md')).to_be_disabled()
@@ -66,7 +67,8 @@ def check(page, width, lang):
         elif name == 'decisions':
             field('0.3').fill('')
             expect(find('.metrics b').last).to_have_text('1')
-            field('0.1').select_option('1')
+            field('0.1').click()
+            page.locator('#ink-options [data-value="' + str('1') + '"]').click()
             expect(find('.metrics b').last).to_have_text('0')
             field('0.0').fill('=1+1')
             assert "'=1+1" in get_file('extra').decode()
@@ -83,7 +85,8 @@ def check(page, width, lang):
             cmd('clock').click()
             cmd('clock').click()
             assert float(field('4.2').input_value()) >= 1
-            field('4.1').select_option('1')
+            field('4.1').click()
+            page.locator('#ink-options [data-value="' + str('1') + '"]').click()
             expect(live).to_contain_text('60%')
             field('4.0').fill('P01')
             expect(cmd('md')).to_be_disabled()
@@ -136,7 +139,8 @@ def check(page, width, lang):
             canvas.click(position={'x':52,'y':55})
             field('1.0').fill('Compare issue')
             for n in ('1','2','0'):
-                field('mode').select_option(n)
+                field('mode').click()
+                page.locator('#ink-options [data-value="' + str(n) + '"]').click()
                 assert get_file('extra').startswith(b'\x89PNG')
             expect(live).to_contain_text('Compare issue')
         elif name == 'events':
@@ -159,7 +163,8 @@ def check(page, width, lang):
                 find(f'[data-pic="{key}"]').set_input_files('assets/preview.png')
                 expect(find('.kit-upload span').nth(int(key=='right'))).to_contain_text('1440')
             expect(find('.diff-frame canvas')).to_be_visible()
-            field('mode').select_option('2')
+            field('mode').click()
+            page.locator('#ink-options [data-value="' + str('2') + '"]').click()
             assert find('canvas').evaluate("c=>c.getContext('2d').getImageData(100,100,1,1).data[0]") == 0
             find('[data-pic=right]').set_input_files('assets/workshops.png')
             expect(cmd('extra')).to_be_disabled()

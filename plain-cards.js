@@ -1,5 +1,9 @@
 // Each lab has two short, everyday explanations. Keep the original terminology searchable.
+import { psychology } from './psychology.js'
 export const plain = {
+  ...Object.fromEntries(
+    psychology.map((l) => [l.id, l.cards.map((card) => [...card[3], ...card[4]])]),
+  ),
   selection: [
     [
       '会改 4 条还是 12 条？',
@@ -340,6 +344,7 @@ export const plain = {
 
 // Questions used on the map and matched in site search.
 export const labQuestions = {
+  ...Object.fromEntries(psychology.map((l) => [l.id, l.question])),
   selection: ['点了「全选」，下一页也选中了吗？', 'Does “all” include the next page?'],
   forms: ['填资料时，分几步会更轻松吗？', 'Is a form easier in steps?'],
   surfaces: ['改订单时，还能看到原来的金额吗？', 'Can I still see the original order?'],

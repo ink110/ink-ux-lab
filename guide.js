@@ -29,6 +29,12 @@ const tracks = [
     'When booking a hotel, how do you know what two rates include?',
   ],
 ]
+tracks.push([
+  '设计心理学',
+  'Design psychology',
+  '看到提交成功就等于找到行李了吗？',
+  'Does a successful report mean your bag is back?',
+])
 export const trackNames = tracks.map((row) => row.slice(0, 2))
 export function trackIntro(n, t) {
   const [i, j] = [
@@ -36,6 +42,7 @@ export function trackIntro(n, t) {
     [7, 0],
     [15, 0],
     [18, 0],
+    [29, 0],
   ][n]
   return `<button class="topic-question" data-act="card" data-i="${i}" data-j="${j}">${icon('book', 17)}<span>${t('试读一张卡', 'Sample lesson')} · ${t(...tracks[n].slice(2))}</span>${icon('arrow', 15)}</button>`
 }
@@ -43,8 +50,8 @@ export function trackIntro(n, t) {
 const paths = [
   [
     'cursor',
-    '24 个交互实验',
-    '24 experiments',
+    '30 个交互实验',
+    '30 experiments',
     '动手试两种设计',
     'Try two designs',
     '试着删除一个模拟项目。先问「确定删除吗？」和删完能撤销，哪种更方便？',
@@ -57,8 +64,8 @@ const paths = [
   ],
   [
     'read',
-    '48 张知识卡',
-    '48 short lessons',
+    '60 张知识卡',
+    '60 short lessons',
     '弄懂背后的原因',
     'Understand why',
     '为什么有的表单很长，有的分几步填写？用生活里的例子读懂设计。',
@@ -85,8 +92,8 @@ const paths = [
   ],
   [
     'list',
-    '72 个检查问题',
-    '72 review questions',
+    '90 个检查问题',
+    '90 review questions',
     '检查有没有遗漏',
     'Check your work',
     '做完一个页面，逐项检查。比如反复断网再连上，会不会把同一条消息发两次？',
@@ -107,7 +114,7 @@ export function introduction(t) {
  <div class="guide-intro">
  <div class="eyebrow"><i></i>${t('免费学界面设计', 'LEARN INTERFACE DESIGN FOR FREE')}</div>
  <h1>${t('学会让 App 和网站<span>更好用</span>', 'Make apps and websites <span>easier to use</span>')}</h1>
- <p>${t('在 Ink UX Lab，你可以动手做 24 个实验，看看怎样让表单更好填、重要消息更好找。还有 20 个实用工具，帮你检查页面、整理反馈、做汇报 PPT。', 'Try 24 interactive experiments to make forms easier to fill out and important messages easier to spot. Use 20 tools to check a page, sort feedback or build a slide deck.')}</p>
+ <p>${t('在 Ink UX Lab，你可以动手做 30 个实验，看看怎样让表单更好填、重要消息更好找，或体验设计心理学。还有 20 个实用工具，帮你检查页面、整理反馈、做汇报 PPT。', 'Try 30 interactive experiments to make forms easier to fill out and important messages easier to spot. Use 20 tools to check a page, sort feedback or build a slide deck.')}</p>
  <div class="row"><a href="#lab/type/1/0" class="btn blue">${t('进入车票实验', 'Try the ticket lab')} ${icon('arrow', 17)}</a><a class="btn" href="#work">${t('查看全部工具', 'Explore tools')}</a></div>
  </div>
  <div class="quick-demo">

@@ -16,7 +16,7 @@ def test(page, lang, width):
     page.goto(base)
     expect(find(".welcome h1")).to_contain_text("更好用" if lang == "zh" else "easier")
     expect(find(".guide-intro .eyebrow")).to_contain_text("免费" if lang == "zh" else "FREE")
-    for count in ("24", "20"):
+    for count in ("30", "20"):
         expect(find(".guide-intro p")).to_contain_text(count)
     expect(find("nav [aria-current]")).to_have_attribute("href", "#home")
     expect(find(".import-preview")).to_have_count(0)
@@ -35,7 +35,7 @@ def test(page, lang, width):
 
     navigate("labs")
     expect(find(".import-preview")).to_be_in_viewport()
-    expect(find(".labcard")).to_have_count(24)
+    expect(find(".labcard")).to_have_count(30)
     find('.intro [href="#library/all"]').click()
     expect(find("#library h2")).to_be_in_viewport()
     expect(find("nav [aria-current]")).to_have_attribute("href", "#labs")
@@ -74,7 +74,7 @@ def test(page, lang, width):
     expect(find("nav [aria-current]")).to_have_attribute("href", "#home")
     seen = set()
     links = set()
-    for idx in range(4):
+    for idx in range(5):
         find(f'.tracks [data-i="{idx}"]').click()
         expect(find(".tree .concept")).to_have_count(12)
         find(".topic-question").click()
@@ -104,7 +104,7 @@ def test(page, lang, width):
                     find("dialog .deeper summary").click()
                     expect(find("dialog .deeper .note")).to_be_visible()
                 page.keyboard.press("Escape")
-    assert len(seen) == 48 and len(links) == 24
+    assert len(seen) == 60 and len(links) == 30
     page.goto(base + "#map")
     find(".start-path").nth(2).click()
     expect(find("#guide-tools")).to_be_focused()
@@ -121,10 +121,10 @@ def test(page, lang, width):
     page.keyboard.press("Escape")
     page.goto(base + "#map")
     find(".start-path").last.click()
-    expect(find(".checkgroup input")).to_have_count(72)
+    expect(find(".checkgroup input")).to_have_count(90)
     find("footer .brand").click()
     expect(find(".welcome h1")).to_be_in_viewport()
-    print("OK", lang, width, "ticket, four routes, 48 examples, 20 tools and checklist", flush=True)
+    print("OK", lang, width, "ticket, four routes, 60 examples, 20 tools and checklist", flush=True)
 
 
 with sync_playwright() as pw:

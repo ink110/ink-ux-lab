@@ -22,12 +22,12 @@
 
 | 你想做什么？ | 可以从这里开始 |
 | --- | --- |
-| 动手试两种设计 | [24 个实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)里可以试着改订单、订酒店、在断网时发消息。所有操作都在模拟页面里完成。 |
-| 弄懂为什么 | [48 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)从生活里的问题讲起。点开看例子，想学得更深再展开读原理。 |
+| 动手试两种设计 | [30 个实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)里可以试着改订单、订酒店、在断网时发消息。所有操作都在模拟页面里完成。 |
+| 弄懂为什么 | [60 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)从生活里的问题讲起。点开看例子，想学得更深再展开读原理。 |
 | 完成手头的工作 | [按任务找工具](https://ink110.github.io/ink-ux-lab/?lang=zh#map/tools)，20 个工具都能先看示例，再用自己的材料做一遍。 |
-| 检查有没有遗漏 | [72 个检查问题](https://ink110.github.io/ink-ux-lab/?lang=zh#checklist)按实验分组，可以逐项勾选，下载后发给同事。 |
+| 检查有没有遗漏 | [90 个检查问题](https://ink110.github.io/ink-ux-lab/?lang=zh#checklist)按实验分组，可以逐项勾选，下载后发给同事。 |
 
-**New here?** [Try the ticket example](https://ink110.github.io/ink-ux-lab/?lang=en) and see why a line break matters. Explore 24 experiments, 48 short lessons, 20 work tools and a 72-question checklist.
+**New here?** [Try the ticket example](https://ink110.github.io/ink-ux-lab/?lang=en) and see why a line break matters. Explore 30 experiments, 60 short lessons, 20 work tools and a 90-question checklist.
 
 ## 两种设计，放在一起试
 
@@ -35,7 +35,24 @@
 
 [![同样的字号，左边只显示一行，右边允许车票随文字增高](assets/compare-type.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0/split/160)
 
-24 个实验都能点「对比方案」。电脑上左右比较，手机上上下查看。试试[跨页全选](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/selection/0/0/split/1)，在两边勾选同一页再翻页，看看各自还选中了几条订单。用右上角的链接按钮分享当前场景、方案和车票字号，链接里不会带上你填写的表单内容。
+30 个实验都能点「对比方案」。电脑上左右比较，手机上上下查看。试试[跨页全选](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/selection/0/0/split/1)，在两边勾选同一页再翻页，看看各自还选中了几条订单。用右上角的链接按钮分享当前场景、方案和车票字号，链接里不会带上你填写的表单内容。
+
+[![跨页勾选订单时查看选中的范围和金额](assets/orders.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/selection/1/1)
+
+## [用 6 个小任务体验设计心理学](https://ink110.github.io/ink-ux-lab/?lang=zh#library/psychology)
+
+先按自己的直觉做一次，再看结果。可以切换方案，试试换个信息顺序或默认选项，判断会不会跟着变。这些是教学模拟，单次操作不能证明心理效应。
+
+[![设计心理学实验目录](assets/psychology.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#library/psychology)
+
+| 实验 | 试一次 | 设计原理 |
+| --- | --- | --- |
+| [25 出库核对](https://ink110.github.io/ink-ux-lab/#lab/grouping/1/1) | 从两个同音姓名中拣出同一人的两件包裹 | 接近法则与分组 |
+| [26 配送站巡检](https://ink110.github.io/ink-ux-lab/#lab/signals/1/0/split/1) | 在九个站点中分别找出积压最多和等待最久的站点 | 视觉显著性 |
+| [27 邀请成员](https://ink110.github.io/ink-ux-lab/#lab/defaults/1/0) | 邀请外部审稿人，检查是否误给了编辑权限 | [默认效应](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/67AF6972CFB52698A60B6BD94B70C2C0/S2398063X1800043Xa.pdf/div-class-title-when-and-why-defaults-influence-decisions-a-meta-analysis-of-default-effects-div.pdf) |
+| [28 云相册套餐](https://ink110.github.io/ink-ux-lab/#lab/decoy) | 先选够用的方案，再加第三档，比较前后两次选择 | [诱饵效应](https://bear.warrington.ufl.edu/brenner/mar7588/Papers/Huber%20Payne%20Puto-1982-JCR.pdf) |
+| [29 咖啡抵扣](https://ink110.github.io/ink-ux-lab/#lab/wallet/1/0) | 算算分别用赠券和个人储值抵扣时，自己一共花了多少钱 | [心理账户](https://bear.warrington.ufl.edu/brenner/mar7588/Papers/thaler-jbdm1999.pdf) |
+| [30 行李报失](https://ink110.github.io/ink-ux-lab/#lab/ending/1/1) | 根据回执判断该继续等、查进度还是去领取 | 峰终定律与后续行动 |
 
 ## 今天要交付什么？
 
@@ -72,7 +89,7 @@
 
 ## 交互实验
 
-[浏览全部 24 个实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)，按「办公软件」或「日常应用」挑一个熟悉的场景。点卡片右上角的书签可以收藏，下次在同一浏览器里继续看。
+[浏览全部 30 个实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)，按「办公软件」「日常应用」或「设计心理学」挑选场景。点卡片右上角的书签可以收藏，下次在同一浏览器里继续看。
 
 [![交互实验页面，可切换批量导入规则、筛选和浏览实验](assets/preview.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)
 
@@ -120,7 +137,7 @@
 | [23 会员权益](https://ink110.github.io/ink-ux-lab/#lab/membership) | 增减使用次数，计算省下的净额 | Gross or net savings? |
 | [24 上门服务](https://ink110.github.io/ink-ux-lab/#lab/services) | 分别为漏水抢修和周末安装选人 | Availability or rating? |
 
-**评审时**可以打开 [48 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)，按实验筛选 [72 个检查项](https://ink110.github.io/ink-ux-lab/#checklist)，复制到团队文档，或下载带勾选进度的 Markdown 文件。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。可以按实验、工具、知识卡筛选，用 ↑ ↓ 选择，按回车打开。误点重置后，点提示里的「撤销」恢复勾选。
+**评审时**可以打开 [60 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)，按实验筛选 [90 个检查项](https://ink110.github.io/ink-ux-lab/#checklist)，复制到团队文档，或下载带勾选进度的 Markdown 文件。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。可以按实验、工具、知识卡筛选，用 ↑ ↓ 选择，按回车打开。误点重置后，点提示里的「撤销」恢复勾选。
 
 **In English** · [Try the import lab](https://ink110.github.io/ink-ux-lab/?lang=en#lab/import) with independent items and a coordinated price release. Observe the difference between *validated* and *active*, then switch to the competing design. Each lab links to two concepts, an outcome to measure and a reusable review checklist.
 
@@ -136,7 +153,7 @@ For Codex, copy the skill directory to `.agents/skills/ink-ux-review/` in the ta
 
 ## 数据与来源
 
-24 个实验里的操作、数据、等待时间和结果提示均为教学模拟。不会读取真实订单、上传文件或删除实际项目。语言、收藏和勾选进度只保存在当前浏览器。清除站点数据会移除这些偏好。
+30 个实验里的操作、数据、等待时间和结果提示均为教学模拟。不会读取真实订单、上传文件或删除实际项目。语言、收藏和勾选进度只保存在当前浏览器。清除站点数据会移除这些偏好。
 
 工作实战的预填案例与样本数据为虚构示例，计算结果会随输入实时更新。草稿与图片仅在当前标签页中处理，中英文草稿分开。刷新或关闭页面会清除草稿，请先保存进度或导出。实战中的视觉评语只导出文字，汇报中的本地配图会写入下载的 PPTX。
 
@@ -167,6 +184,7 @@ python3 -m venv .venv
 .venv/bin/python tests/tools.py
 .venv/bin/python tests/progress.py
 .venv/bin/python tests/studio.py
+.venv/bin/python tests/entries.py
 ```
 
 [guide.js](guide.js) 和 [plain-cards.js](plain-cards.js) 提供新手导览和日常例子，[content.js](content.js) 和 [cases.js](cases.js) 保存双语实验与知识卡，[experiments.js](experiments.js) 和 [scenarios.js](scenarios.js) 负责模拟操作，[work.js](work.js) 和 [tools.js](tools.js) 组织实战工具，[tool-content.js](tool-content.js) 提供新增练习与方法说明，[previews.js](previews.js) 用每个练习的示例数据绘制界面预览。欢迎在 [Issues](https://github.com/ink110/ink-ux-lab/issues) 提交让你改变设计判断的业务条件，请使用虚构数据。

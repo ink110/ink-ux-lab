@@ -1,6 +1,6 @@
-import { poster } from './previews.js?v=4'
+import { poster } from './previews.js?v=5'
 import { progressFile } from './progress-file.js'
-import { labs } from './content.js?v=4'
+import { labs } from './content.js?v=5'
 import { workCopy, outlines, guides } from './work-content.js?v=3'
 import { icon, colors } from './art.js?v=4'
 const esc = (s) =>
@@ -697,7 +697,7 @@ async function exportSlides(title, deck, values, example, id, t, tr, images = []
 }
 
 import { groupsAtWork } from './tool-content.js'
-import { openKit } from './tools.js?v=4'
+import { openKit } from './tools.js?v=5'
 let group = 0
 function catalogue(main, t, tr) {
   main.innerHTML = `<section class="page wrap work"><div class="pagehead"><div class="eyebrow"><i></i>UX AT WORK</div><h1>${t('工作实战', 'Workshops')} <sup>20</sup></h1><p>${t('先试用示例，再换成自己的材料。做完直接导出，没做完可保存进度。', 'Start with an example, add your own material and export a working document.')}</p></div>

@@ -11,7 +11,7 @@ def studio(page, width, lang):
     f = page.locator
     base = URL + "?lang=" + lang
     page.goto(base + "#labs")
-    expect(f(".labcard>a")).to_have_count(24)
+    expect(f(".labcard>a")).to_have_count(30)
     links = f(".labcard>a").evaluate_all("links=>links.map(a=>a.hash)")
     # All scenarios can be opened twice under identical conditions.
     for route in links:
@@ -35,14 +35,15 @@ def studio(page, width, lang):
             f('#sim [data-field="0"]').fill("Local sample")
             expect(f('#peer [data-field="0"]')).to_have_value("")
         if route == "#lab/surfaces":
-            f('[data-side="other"]').select_option("2")
+            f('[data-side="other"]').click()
+            page.locator('#ink-options [data-value="' + str("2") + '"]').click()
             f('#peer [data-do="view0"]').click()
             expect(f('#peer [data-field="note"]')).to_be_visible()
         f('[data-act="compare"]').click()
         expect(f("#peer")).to_be_hidden()
         if route == "#lab/forms":
             expect(f('#sim [data-field="0"]')).to_have_value("Local sample")
-    print("OK", width, "24 comparison pairs, independent input and selection", flush=True)
+    print("OK", width, "30 comparison pairs, independent input and selection", flush=True)
     page.goto(base + "#lab/type/1/0")
     f('#sim input[type=range]').fill("160")
     expect(f("#sim .route-line b")).to_be_hidden()
