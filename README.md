@@ -1,4 +1,4 @@
-[![Ink UX Lab · 设计决策实验室](.github/cover.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/selection/1/1)
+[![Ink UX Lab · 设计决策实验室，试试车票排版](.github/cover.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0)
 
 <h1 align="center">Ink UX Lab · 设计决策实验室</h1>
 

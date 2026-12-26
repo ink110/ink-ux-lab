@@ -153,12 +153,15 @@ nav,
   gap: clamp(32px, 5vw, 84px);
 }
 .brand {
-  font-weight: 760;
-  font-size: 23px;
-  letter-spacing: -1px;
-  gap: 10px;
-  white-space: nowrap;
-  line-height: 1;
+  --mark-size: 36px;
+  position: relative;
+  flex: none;
+  min-height: 44px;
+  border-radius: 6px;
+}
+.brand img {
+  width: calc(4.7 * var(--mark-size));
+  height: var(--mark-size);
 }
 nav {
   height: 100%;
@@ -604,12 +607,7 @@ footer {
   color: var(--muted);
 }
 .foot .brand {
-  font-size: 18px;
-  color: var(--ink);
-  letter-spacing: -0.7px;
-}
-.foot .brand img {
-  width: 27px;
+  --mark-size: 28px;
 }
 .foot button {
   margin-left: auto;
@@ -1329,11 +1327,7 @@ dialog input {
     gap: 23px;
   }
   .brand {
-    font-size: 21px;
-    gap: 7px;
-  }
-  .brand img {
-    width: 31px;
+    --mark-size: 32px;
   }
   .search span,
   kbd,
@@ -1664,11 +1658,7 @@ dialog input {
     gap: 10px;
   }
   .brand {
-    font-size: 19px;
-    gap: 6px;
-  }
-  .brand img {
-    width: 28px;
+    --mark-size: 29px;
   }
   .tools {
     gap: 13px;

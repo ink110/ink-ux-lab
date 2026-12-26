@@ -21,6 +21,19 @@ def test(page, lang, width):
     expect(find("nav [aria-current]")).to_have_attribute("href", "#home")
     expect(find(".import-preview")).to_have_count(0)
     assert page.url == base
+    for region in ("header", "footer"):
+        link = find(region + " .brand")
+        expect(link).to_have_accessible_name("Ink UX Lab · " + ("返回首页" if lang == "zh" else "Home"))
+        assert link.evaluate("""async el => {
+            const logo = el.querySelector('img')
+            await logo.decode()
+            const {width, height} = logo.getBoundingClientRect()
+            const rect = el.getBoundingClientRect()
+            const next = [...el.parentElement.children].find(x => x !== el && x.offsetWidth)
+            return Math.abs(width / height - logo.naturalWidth / logo.naturalHeight) < 0.01 &&
+                   rect.height >= 44 && rect.right <= next.getBoundingClientRect().left
+        }""")
+    find(".root img").evaluate("img => img.decode()")
     assert find("nav a").evaluate_all("links => links.map(a => a.hash)") == [
         "#home", "#labs", "#work", "#checklist"
     ]

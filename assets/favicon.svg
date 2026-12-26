@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="#244ff1">
+  <title>Ink UX Lab</title>
+  <style>@media (prefers-color-scheme: dark) { svg { fill: #86a2ff } }</style>
+  <circle cx="2" cy="2" r="2"/>
+  <path d="M15 0C11.5 3 7 3 3.7 5.6C0 8.4 0.3 12.5 3.3 14.6C6 16.6 9.9 16.4 12.3 13.8L8.8 10.3L7.6 13L5.4 5.4L13 7.6L10.3 8.8L13.5 12C15.8 8.3 14.5 4 15 0Z"/>
+</svg>
