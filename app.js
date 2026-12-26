@@ -1,3 +1,5 @@
+import { watchVersion } from './updates.js?v=6'
+import { scopeTrigger, chooseReview } from './review-scope.js?v=6'
 import { picker } from './picker.js'
 import { revealPage } from './motion.js?v=5'
 import { poster } from './previews.js?v=5'
@@ -64,6 +66,7 @@ let active = -1,
   otherDraft = {}
 const t = (cn, eng) => (Array.isArray(cn) ? cn[+en] : en ? eng : cn)
 const num = (i) => String(i + 1).padStart(2, '0')
+const updateNotice = watchVersion(import.meta.url, t)
 const brand = () =>
   `<a href="#home" class="brand" aria-label="Ink UX Lab"><img src="./assets/mark.svg" width="35" height="35" alt="">Ink UX Lab</a>`
 const tabs = (items, n, act) =>
@@ -210,17 +213,23 @@ function scale() {
   $('.zoom button:nth-child(2)').textContent = Math.round(zoom * 100) + '%'
 }
 const tasks = (i) => [...labs[i].cards.map((x) => t(x[2])), t(labs[i].check)]
-const range = () =>
+const range = (target = scope) =>
   labs
     .map((_, i) => i)
     .filter(
       (i) =>
-        scope === -1 ||
-        i === scope ||
-        (scope === -2 && side(i) === 1) ||
-        (scope === -3 && side(i) === 2) ||
-        (scope === -4 && labs[i].audience),
+        target === -1 ||
+        i === target ||
+        (target === -2 && side(i) === 1) ||
+        (target === -3 && side(i) === 2) ||
+        (target === -4 && labs[i].audience),
     )
+const scopeRoutes = ['', ...routes.slice(1, 4)]
+const parseScope = (id) => {
+  const category = scopeRoutes.indexOf(id)
+  return category >= 0 ? -1 - category : labs.findIndex((l) => l.id === id)
+}
+const checkedCount = (i) => tasks(i).filter((_, j) => checks[i + '-' + j]).length
 function markdown(list, ai = false) {
   const body = list
     .map(
@@ -244,14 +253,18 @@ https://ink110.github.io/ink-ux-lab/${en ? '?lang=en' : ''}#lab/${labs[i].id}`,
 }
 function checklist() {
   const ids = range()
-  main.innerHTML = `<section class="wrap page narrow">${pageTitle('REVIEW CHECKLIST', t('设计评审清单', 'Review checklist'), t('逐项核对你的设计，进度保存在当前浏览器。可复制或下载 Markdown 文件。', 'Check your work. Progress stays in this browser. Copy or download your list as Markdown.'))}
- <div class="actions">${picker(t('选择实验', 'Select lab'), [[-1, t('全部实验', 'All labs')], [-2, t(audiences[1])], [-3, t(audiences[2])], [-4, t(audiences[3])], ...labs.map((l, i) => [i, num(i) + ' · ' + t(l.title)])], scope, 'id="scope"')}
- <button class="btn" data-act="clear">${icon('reset', 16)}${t('重置', 'Reset')}</button><button class="btn" data-act="download">${t('下载 .md', 'Save .md')}</button><button class="btn blue" data-act="copy">${icon('copy', 16)}${t('复制清单', 'Copy list')}</button></div>
- <div id="progress"></div>
+  const groups = [t('全部实验', 'All labs'), ...audiences.slice(1).map((a) => t(a))].map(
+    (title, n) => ({ title, ids: range(-1 - n) }),
+  )
+  const config = { t, scope, groups }
+  main.innerHTML = `<section class="wrap page narrow review-list">${pageTitle('REVIEW CHECKLIST', t('设计评审清单', 'Design review checklist'), t('按场景检查设计细节，勾选进度自动保存在当前浏览器。', 'Review a design by scenario. Progress is saved in this browser.'))}
+ <div class="scope-toolbar"><div class="actions">${scopeTrigger(config)}
+ <div class="review-actions"> <button class="btn" data-act="clear">${icon('reset', 16)}${t('重置', 'Reset')}</button><button class="btn" data-act="download">${t('下载 .md', 'Save .md')}</button><button class="btn blue" data-act="copy">${icon('copy', 16)}${t('复制清单', 'Copy list')}</button></div></div>
+ <div id="progress"></div></div>
  ${ids
    .map(
      (i) =>
-       `<section class="panel checkgroup"><a class="section-head" href="#lab/${labs[i].id}"><h3><small>EXP. ${num(i)}</small> ${t(labs[i].title)}</h3>${icon('out')}</a>${tasks(
+       `<section class="panel checkgroup" data-lab-index="${i}"><a class="section-head" href="#lab/${labs[i].id}"><h3><small>EXP. ${num(i)}</small> ${t(labs[i].title)}</h3><span class="review-count"></span>${icon('out', 17)}</a>${tasks(
          i,
        )
          .map(
@@ -262,11 +275,23 @@ function checklist() {
    )
    .join('')}</section>`
   progress()
-  $('#scope').onchange = (e) => {
-    scope = +e.target.value
-    checklist()
-    $('#scope').focus({ preventScroll: true })
-  }
+  $('#scope').onclick = () =>
+    chooseReview({
+      ...config,
+      openDialog,
+      completed: checkedCount,
+      choose: (next) => {
+        modal.close()
+        if (scope !== next) {
+          scope = next
+          const id = scope >= 0 ? labs[scope].id : scopeRoutes[-1 - scope]
+          history.replaceState(null, '', id ? '#checklist/' + id : '#checklist')
+          updateNotice()
+          checklist()
+        }
+        $('#scope').focus({ preventScroll: true })
+      },
+    })
   main.querySelectorAll('input').forEach(
     (el) =>
       (el.onchange = () => {
@@ -281,10 +306,12 @@ function progress() {
     done = main.querySelectorAll('input:checked').length
   $('[data-act=clear]').disabled = !done
   for (const block of main.querySelectorAll('.checkgroup')) {
-    block.classList.toggle('complete', !block.querySelector('input:not(:checked)'))
+    const count = checkedCount(+block.dataset.labIndex)
+    block.classList.toggle('complete', count === 3)
+    block.querySelector('.review-count').textContent = count + ' / 3'
   }
   $('#progress').innerHTML =
-    `<progress aria-label="${t('已检查', 'Reviewed')}" value="${done}" max="${all}"></progress><span>${done} / ${all}</span>`
+    `<span>${t('已检查', 'Reviewed')} <b>${done}</b> / ${all}</span><progress aria-label="${t('已检查', 'Reviewed')}" value="${done}" max="${all}"></progress><b>${Math.round((done * 100) / all)}%</b>`
 }
 function lab(i) {
   const l = labs[i],
@@ -634,7 +661,7 @@ function render(keep = false) {
     zoom = 1
     home()
   } else if (page === 'checklist') {
-    if (!keep) scope = labs.findIndex((l) => l.id === id)
+    if (!keep) scope = parseScope(id)
     checklist()
   } else {
     if (page !== 'library' && !keep) {
@@ -648,6 +675,7 @@ function render(keep = false) {
     experiments()
   }
   if (previous && !keep) revealPage(previous)
+  updateNotice()
   if (!keep) {
     if (page === 'library') $('#library').scrollIntoView()
     else if (page === 'map' && id && /^(tools|[0-4])$/.test(id)) {
@@ -673,7 +701,7 @@ document.addEventListener('click', (e) => {
       modal.close()
   }
   const link = e.target.closest('a')
-  if (link?.hash && link.origin === location.origin) {
+  if (link?.hash && link.origin === location.origin && link.target !== '_blank') {
     modal.close()
     if (link.hash === location.hash) {
       e.preventDefault()
@@ -813,7 +841,7 @@ document.addEventListener('click', (e) => {
       const file = new Blob([markdown(range()) + '\n'], { type: 'text/markdown;charset=utf-8' })
       const a = document.createElement('a')
       a.href = URL.createObjectURL(file)
-      a.download = `ink-review-${labs[scope]?.id || (scope === -2 ? 'b2b' : scope === -3 ? 'consumer' : scope === -4 ? 'psychology' : 'all')}-${en ? 'en' : 'zh'}.md`
+      a.download = `ink-review-${labs[scope]?.id || scopeRoutes[-1 - scope] || 'all'}-${en ? 'en' : 'zh'}.md`
       document.body.append(a)
       a.click()
       a.remove()

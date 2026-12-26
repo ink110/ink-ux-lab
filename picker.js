@@ -28,10 +28,7 @@ function position() {
   if (!anchor.isConnected) return close()
   const box = anchor.getBoundingClientRect()
   if (box.bottom < 0 || box.top > innerHeight) return close()
-  const width = Math.min(
-    innerWidth - 24,
-    Math.max(box.width, anchor.id === 'scope' ? 352 : anchor.id === 'category' ? 200 : 184),
-  )
+  const width = Math.min(innerWidth - 24, Math.max(box.width, anchor.id === 'category' ? 200 : 184))
   const above = box.top - 16,
     below = innerHeight - box.bottom - 16,
     up = below < Math.min(344, list.scrollHeight + 4) && above > below

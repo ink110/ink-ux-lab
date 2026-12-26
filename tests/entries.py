@@ -25,15 +25,16 @@ def run(page, touch):
 
     def menu(trigger, value):
         hit(trigger)
-        popup = f('#ink-options')
+        panel = '#review-selector' if trigger == '#scope' else '#ink-options'
+        popup = f(panel)
         expect(popup).to_be_visible()
         assert popup.evaluate("""el => {
             const r = el.getBoundingClientRect()
             return r.left >= 0 && r.top >= -1 && r.right <= innerWidth + 1 &&
               r.bottom <= innerHeight + 1
         }""")
-        hit(f'#ink-options [data-value="{value}"]')
-        expect(popup).to_have_count(0)
+        hit(f'{panel} [data-value="{value}"]')
+        expect(popup).to_be_hidden()
 
     layout()
     hit('#category')

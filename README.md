@@ -137,7 +137,11 @@
 | [23 会员权益](https://ink110.github.io/ink-ux-lab/#lab/membership) | 增减使用次数，计算省下的净额 | Gross or net savings? |
 | [24 上门服务](https://ink110.github.io/ink-ux-lab/#lab/services) | 分别为漏水抢修和周末安装选人 | Availability or rating? |
 
-**评审时**可以打开 [60 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)，按实验筛选 [90 个检查项](https://ink110.github.io/ink-ux-lab/#checklist)，复制到团队文档，或下载带勾选进度的 Markdown 文件。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。可以按实验、工具、知识卡筛选，用 ↑ ↓ 选择，按回车打开。误点重置后，点提示里的「撤销」恢复勾选。
+**评审时**可以打开 [60 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)，也可以在 [设计评审清单](https://ink110.github.io/ink-ux-lab/#checklist) 里按场景筛选 90 个检查项。点「全部实验」，选一组实验，或搜索「车票」「咖啡」等关键词。每行右侧显示已检查的项数。分享链接可以让同事打开同一组题，勾选进度只保存在自己的浏览器中。需要把检查结果交给团队时，可以复制或下载 Markdown 文件。误点重置后，点提示里的「撤销」恢复勾选。
+
+![按场景选择评审范围，搜索实验并查看进度](assets/review-scope.png)
+
+**全站搜索**按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。可以按实验、工具、知识卡筛选，用 ↑ ↓ 选择，按回车打开。
 
 **In English** · [Try the import lab](https://ink110.github.io/ink-ux-lab/?lang=en#lab/import) with independent items and a coordinated price release. Observe the difference between *validated* and *active*, then switch to the competing design. Each lab links to two concepts, an outcome to measure and a reusable review checklist.
 
@@ -165,7 +169,7 @@ For Codex, copy the skill directory to `.agents/skills/ink-ux-review/` in the ta
 
 ## 本地运行与验证
 
-纯静态 HTML、CSS 和 JavaScript。无需构建、账号或 API Key。
+纯静态 HTML、CSS 和 JavaScript。无需构建、账号或 API Key。发布时递增 index.html 中 app.js 的版本号，并更新改动过的资源引用。已打开的页面会定期检测新版本，让用户自行选择是否在新标签页打开。
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1
@@ -185,6 +189,7 @@ python3 -m venv .venv
 .venv/bin/python tests/progress.py
 .venv/bin/python tests/studio.py
 .venv/bin/python tests/entries.py
+.venv/bin/python tests/review.py
 ```
 
 [guide.js](guide.js) 和 [plain-cards.js](plain-cards.js) 提供新手导览和日常例子，[content.js](content.js) 和 [cases.js](cases.js) 保存双语实验与知识卡，[experiments.js](experiments.js) 和 [scenarios.js](scenarios.js) 负责模拟操作，[work.js](work.js) 和 [tools.js](tools.js) 组织实战工具，[tool-content.js](tool-content.js) 提供新增练习与方法说明，[previews.js](previews.js) 用每个练习的示例数据绘制界面预览。欢迎在 [Issues](https://github.com/ink110/ink-ux-lab/issues) 提交让你改变设计判断的业务条件，请使用虚构数据。

@@ -142,7 +142,7 @@ def test(page, width):
     assert document.count("- [x]") == 1 and document.count("- [ ]") == 2
     for scope, segment in (("-2", "b2b"), ("-3", "consumer")):
         find("#scope").click()
-        page.locator('#ink-options [data-value="' + str(scope) + '"]').click()
+        page.locator(f'#review-selector [data-value="{scope}"]').click()
         expect(find(".checkgroup input")).to_have_count(45)
         with page.expect_download() as pending:
             action("download")
@@ -151,7 +151,7 @@ def test(page, width):
         assert doc.path().read_text().count("- [x]") == int(segment == "b2b")
         assert doc.path().read_text().count("- [") == 45
     find("#scope").click()
-    page.locator('#ink-options [data-value="' + str("-1") + '"]').click()
+    page.locator('#review-selector [data-value="-1"]').click()
     expect(find(".checkgroup input")).to_have_count(90)
     action("copy")
     expect(find("#toast")).to_contain_text("已复制")

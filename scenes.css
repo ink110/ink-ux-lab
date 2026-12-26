@@ -50,10 +50,6 @@ body .writer .ink-pick {
   font-weight: 450;
   background: #fcfdff;
 }
-body .actions #scope {
-  width: min(340px, 100%);
-  flex: 1 1 254px;
-}
 #ink-options {
   position: fixed;
   isolation: isolate;
