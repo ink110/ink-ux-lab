@@ -2,30 +2,36 @@
 
 <h1 align="center">Ink UX Lab · 设计决策实验室</h1>
 
-<p align="center">免费学界面设计。试试两种做法，看看哪种能让 App 和网站更好用。</p>
-<p align="center">Try two ways to design a screen, see what changes, and use practical tools to check your work.</p>
+<p align="center"><strong>把说不清的设计分歧变成可操作的对照实验。</strong></p>
+<p align="center">Compare two UX decisions side by side, understand the principle, and export ready-to-share deliverables.</p>
 <p align="center">
-  <a href="https://ink110.github.io/ink-ux-lab/?lang=zh"><b>中文体验</b></a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink-ux-lab/?lang=en"><b>Try in English</b></a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink-ux-lab/?lang=zh#labs"><b>交互实验</b></a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink-ux-lab/#work"><b>工作实战</b></a> &nbsp;·&nbsp;
+  <a href="https://ink110.github.io/ink-ux-lab/?lang=zh"><b>中文体验 ↗</b></a> &nbsp;·&nbsp;
+  <a href="https://ink110.github.io/ink-ux-lab/?lang=en"><b>English</b></a> &nbsp;·&nbsp;
+  <a href="https://ink110.github.io/ink-ux-lab/?lang=zh#labs"><b>30 个实验</b></a> &nbsp;·&nbsp;
+  <a href="https://ink110.github.io/ink-ux-lab/#work"><b>20 个工具</b></a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/#checklist">评审清单</a> &nbsp;·&nbsp;
   <a href="skills/ink-ux-review/SKILL.md">AI Skill</a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink110/">Ink 的全部作品</a>
+  <a href="https://ink110.github.io/ink110/">全部作品</a>
 </p>
 
-## 第一次来，先试试这张车票
+面向 UI/UX 设计师与产品经理，收录 **30 个交互实验**（B 端 / C 端 / 设计心理学）、**60 张知识卡**、**20 个交付工具**和 **90 个检查项**。帮你快速验证方案取舍、减少评审拉扯，并导出问题单、CSV、PNG 或可编辑 PPTX。
 
-打开[首页](https://ink110.github.io/ink-ux-lab/?lang=zh)，找一找检票口。把「只放一行」改成「允许换行」，看看刚才少了什么。想自己调大字号，再进入[车票实验](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0)试试。
+`免登录` · `无需 API Key` · `数据仅存本地` · `支持中英文` · `Codex Skill`
+
+## 快速开始
+
+| 你想解决什么问题？ | 直接入口 | 拿到什么 |
+| --- | --- | --- |
+| 对齐方案分歧 | [30 个交互实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs) | 同屏对比两种做法，复制链接复现场景 |
+| 找设计依据 | [60 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0) | 生活案例 + 原理卡片与延伸阅读 |
+| 完成手头交付 | [20 个工作工具](https://ink110.github.io/ink-ux-lab/?lang=zh#map/tools) | 需求澄清、对比度、走查标注与汇报 PPTX |
+| 评审前查漏 | [90 个检查项](https://ink110.github.io/ink-ux-lab/?lang=zh#checklist) | 按场景勾选，导出 Markdown 发给团队 |
+
+## 30 秒体验：放大字号后，检票口还在吗？
+
+打开[首页](https://ink110.github.io/ink-ux-lab/?lang=zh)或[车票实验](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0)，把「只放一行」切成「允许换行」，直接看关键信息会不会被裁掉。
 
 [![首页，先在车票上试试两种排版，再选择要学的内容](assets/guide.png)](https://ink110.github.io/ink-ux-lab/?lang=zh)
-
-| 你想做什么？ | 可以从这里开始 |
-| --- | --- |
-| 动手试两种设计 | [30 个实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)里可以试着改订单、订酒店、在断网时发消息。所有操作都在模拟页面里完成。 |
-| 弄懂为什么 | [60 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)从生活里的问题讲起。点开看例子，想学得更深再展开读原理。 |
-| 完成手头的工作 | [按任务找工具](https://ink110.github.io/ink-ux-lab/?lang=zh#map/tools)，20 个工具都能先看示例，再用自己的材料做一遍。 |
-| 检查有没有遗漏 | [90 个检查问题](https://ink110.github.io/ink-ux-lab/?lang=zh#checklist)按实验分组，可以逐项勾选，下载后发给同事。 |
 
 **New here?** [Try the ticket example](https://ink110.github.io/ink-ux-lab/?lang=en) and see why a line break matters. Explore 30 experiments, 60 short lessons, 20 work tools and a 90-question checklist.
 
