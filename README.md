@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="assets/mark.svg" width="56" alt="">
-</p>
+[![Ink UX Lab · 设计决策实验室](.github/cover.png)](https://ink110.github.io/ink-ux-lab/)
 
 <h1 align="center">Ink UX Lab · 设计决策实验室</h1>
 
@@ -11,7 +9,8 @@
   <a href="https://ink110.github.io/ink-ux-lab/?lang=en"><b>Try in English</b></a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/#map">知识地图</a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/#checklist">评审清单</a> &nbsp;·&nbsp;
-  <a href="skills/ink-ux-review/SKILL.md">AI Skill</a>
+  <a href="skills/ink-ux-review/SKILL.md">AI Skill</a> &nbsp;·&nbsp;
+  <a href="https://ink110.github.io/ink110/">Ink 的全部作品</a>
 </p>
 
 [![Ink UX Lab 主界面，展示交互图层和实验目录](assets/preview.png)](https://ink110.github.io/ink-ux-lab/)
@@ -24,6 +23,8 @@
 
 [![导入实验展示当前方案、业务条件和验证办法](assets/import.png)](https://ink110.github.io/ink-ux-lab/#lab/import)
 
+**把分歧发给同事**　试试[统一调价，却选择部分生效](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/import/1/0)。切换条件和方案后，点击实验右上角的链接图标，复制的地址会保留语言、业务条件与对比方案。表单里填写的内容不会写进链接。
+
 ## 带着一个具体问题进来
 
 | 实验 | 动手试一试 | Decision |
@@ -35,7 +36,7 @@
 | [05 批量导入](https://ink110.github.io/ink-ux-lab/#lab/import) | 修正 17 行，核对重试前后的数量 | Partial success or atomic release? |
 | [06 删除与撤销](https://ink110.github.io/ink-ux-lab/#lab/undo) | 删除后反悔一次，再关闭恢复能力 | Undo or confirmation? |
 
-**评审时**可以打开 [12 张知识卡](https://ink110.github.io/ink-ux-lab/#map)，按实验筛选 [18 个检查项](https://ink110.github.io/ink-ux-lab/#checklist)，复制到团队文档。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。
+**评审时**可以打开 [12 张知识卡](https://ink110.github.io/ink-ux-lab/#map)，按实验筛选 [18 个检查项](https://ink110.github.io/ink-ux-lab/#checklist)，复制到团队文档，或下载带勾选进度的 Markdown 文件。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。
 
 **In English** · [Try the import lab](https://ink110.github.io/ink-ux-lab/?lang=en#lab/import) with independent items and a coordinated price release. Observe the difference between *validated* and *active*, then switch to the competing design. Each lab links to two concepts, an outcome to measure and a reusable review checklist.
 

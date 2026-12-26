@@ -120,6 +120,12 @@ def test(page, width):
     find(".checkgroup input").first.check()
     page.reload()
     expect(find(".checkgroup input").first).to_be_checked()
+    with page.expect_download() as pending:
+        action("download")
+    download = pending.value
+    document = download.path().read_text()
+    assert download.suggested_filename == "ink-review-undo-zh.md"
+    assert document.count("- [x]") == 1 and document.count("- [ ]") == 2
     find("#scope").select_option("-1")
     expect(find(".checkgroup input")).to_have_count(18)
     action("copy")
@@ -137,6 +143,13 @@ def test(page, width):
     expect(find("dialog h2")).to_contain_text("原子性")
     find("dialog a.blue").click()
     expect(find(".figures")).to_be_visible()
+    go("lab/import/1/0")
+    expect(find(".scenarios [aria-pressed=true]")).to_have_attribute("data-i", "1")
+    expect(find(".seg [aria-pressed=true]")).to_have_attribute("data-i", "0")
+    action("share")
+    assert page.evaluate("navigator.clipboard.readText()").endswith("?lang=zh#lab/import/1/0")
+    go("lab/import/99/bad")
+    expect(find(".seg [aria-pressed=true]")).to_have_attribute("data-i", "0")
     action("lang")
     expect(find("html")).to_have_attribute("lang", "en")
     if width <= 865:
@@ -157,7 +170,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("BROWSER_PATH"))
     for viewport in (1440, 390):
         errors = []
-        ctx = browser.new_context(permissions=["clipboard-write"], reduced_motion="reduce")
+        ctx = browser.new_context(permissions=["clipboard-write", "clipboard-read"], reduced_motion="reduce")
         tab = ctx.new_page()
         tab.on("pageerror", lambda err: errors.append(str(err)))
         test(tab, viewport)

@@ -160,9 +160,9 @@ https://ink110.github.io/ink-ux-lab/${en ? '?lang=en' : ''}#lab/${labs[i].id}`,
 }
 function checklist() {
   const ids = range()
-  main.innerHTML = `<section class="wrap page narrow">${pageTitle('REVIEW CHECKLIST', t('设计评审清单', 'Review checklist'), t('逐项核对你的设计，进度保存在当前浏览器。可复制为 Markdown。', 'Check your work. Progress stays in this browser. Copy the list in Markdown.'))}
+  main.innerHTML = `<section class="wrap page narrow">${pageTitle('REVIEW CHECKLIST', t('设计评审清单', 'Review checklist'), t('逐项核对你的设计，进度保存在当前浏览器。可复制或下载 Markdown 文件。', 'Check your work. Progress stays in this browser. Copy or download your list as Markdown.'))}
  <div class="actions"><select aria-label="${t('选择实验', 'Select lab')}" id="scope"><option value="-1">${t('全部实验', 'All labs')}</option>${labs.map((l, i) => `<option value="${i}" ${scope === i ? 'selected' : ''}>${num(i)} · ${t(l.title)}</option>`).join('')}</select>
- <button class="btn" data-act="clear">${icon('reset', 16)}${t('重置', 'Reset')}</button><button class="btn blue" data-act="copy">${icon('copy', 16)}${t('复制清单', 'Copy list')}</button></div>
+ <button class="btn" data-act="clear">${icon('reset', 16)}${t('重置', 'Reset')}</button><button class="btn" data-act="download">${t('下载 .md', 'Save .md')}</button><button class="btn blue" data-act="copy">${icon('copy', 16)}${t('复制清单', 'Copy list')}</button></div>
  <div id="progress"></div>
  ${ids
    .map(
@@ -201,7 +201,7 @@ function lab(i) {
   const l = labs[i],
     next = labs[(i + 1) % labs.length]
   main.innerHTML = `<section class="wrap page detail">
- <div class="section-head trail"><a href="#library">${icon('back')}${t('全部实验', 'All labs')}</a><div>${fave(i)}${iname('link', 'share', t('复制链接', 'Copy link'))}</div></div>
+ <div class="section-head trail"><a href="#library">${icon('back')}${t('全部实验', 'All labs')}</a><div>${fave(i)}${iname('link', 'share', t('复制当前条件与方案链接', 'Copy link to this scenario and option'))}</div></div>
  <div class="lab-title">${pageTitle('EXP. ' + num(i) + '  /  ' + t(groups[l.group]), t(l.title), t(l.task))}<div class="lab-stamp" style="--bg:${colors[i][0]}">${poster(i)}</div></div>
  <div class="workbench"><div class="panel stage"><div id="controls"></div>
  <div class="sandbox"><div class="shell"><div class="shelltop"><b></b><b></b><b></b><small>${t('模拟环境', 'SANDBOX')}</small><button data-act="reset">${icon('reset', 14)}${t('重试', 'Reset')}</button></div><div id="sim"></div></div></div></div>
@@ -278,7 +278,7 @@ function render(keep = false) {
   modal.close()
   sim = null
   stop = null
-  const [page, id] = location.hash.slice(1).split('/')
+  const [page, id, scenario, variant] = location.hash.slice(1).split('/')
   active = page === 'lab' ? labs.findIndex((l) => l.id === id) : -1
   document.documentElement.lang = en ? 'en' : 'zh-CN'
   document.title =
@@ -292,7 +292,11 @@ function render(keep = false) {
   header(['map', 'checklist'].includes(page) ? page : 'home')
   if (active >= 0) {
     if (!keep) {
-      conditions = option = 0
+      const labData = labs[active]
+      const index = (key, items) => items.findIndex((_, i) => String(i) === key)
+      conditions = Math.max(0, index(scenario, labData.situations))
+      const selected = index(variant, labData.options)
+      option = selected < 0 ? conditions : selected
       draft = {}
     }
     lab(active)
@@ -413,8 +417,20 @@ document.addEventListener('click', (e) => {
       break
     case 'share': {
       const url = new URL(location.href)
-      if (en) url.searchParams.set('lang', 'en')
+      url.search = en ? '?lang=en' : '?lang=zh'
+      url.hash = `lab/${labs[active].id}/${conditions}/${option}`
       copy(url.href)
+      break
+    }
+    case 'download': {
+      const file = new Blob([markdown(range()) + '\n'], { type: 'text/markdown;charset=utf-8' })
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(file)
+      a.download = `ink-review-${labs[scope]?.id || 'all'}-${en ? 'en' : 'zh'}.md`
+      document.body.append(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000)
       break
     }
     case 'copy':
