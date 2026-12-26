@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="#244ff1">
   <title>Ink UX Lab</title>
-  <style>@media (prefers-color-scheme: dark) { svg { fill: #86a2ff } }</style>
-  <circle cx="2" cy="2" r="2"/>
-  <path d="M15 0C11.5 3 7 3 3.7 5.6C0 8.4 0.3 12.5 3.3 14.6C6 16.6 9.9 16.4 12.3 13.8L8.8 10.3L7.6 13L5.4 5.4L13 7.6L10.3 8.8L13.5 12C15.8 8.3 14.5 4 15 0Z"/>
+  <style>@media (prefers-color-scheme: dark) { svg { fill: #668aff } }</style>
+  <path d="M1 8C1 4 3.5 1.7 7 1.35Q9.1 1.1 10.7 0L10.6 1.75Q14.7 3.4 14.7 8C14.7 10.4 16 10.9 16 12.4C16 15 12.7 16 10.75 13.4C9.8 16.8 5.9 16.8 5 13.4C3.2 16.1 0 15.2 0 12.4C0 11 1 10.1 1 8Z"/>
+  <g fill="#fff"><ellipse cx="6" cy="7" rx="2.4" ry="3.4"/><ellipse cx="11.5" cy="7" rx="2.4" ry="3.4"/></g><g fill="#10172d"><ellipse cx="6.6" cy="6.5" rx="1.28" ry="1.86"/><ellipse cx="12.1" cy="6.5" rx="1.28" ry="1.86"/></g>
 </svg>

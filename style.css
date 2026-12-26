@@ -160,7 +160,7 @@ nav,
   border-radius: 6px;
 }
 .brand img {
-  width: calc(4.7 * var(--mark-size));
+  width: auto;
   height: var(--mark-size);
 }
 nav {
