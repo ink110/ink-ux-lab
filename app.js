@@ -1,9 +1,9 @@
 import { watchVersion } from './updates.js?v=6'
 import { scopeTrigger, chooseReview } from './review-scope.js?v=6'
-import { picker } from './picker.js'
-import { revealPage } from './motion.js?v=5'
-import { poster } from './previews.js?v=5'
-import { showWork } from './work.js?v=5'
+import { picker } from './picker.js?v=7'
+import { revealPage } from './motion.js?v=7'
+import { poster } from './previews.js?v=7'
+import { showWork, synonyms } from './work.js?v=7'
 import { workCopy, guides } from './work-content.js?v=3'
 import { plain, labQuestions } from './plain-cards.js?v=5'
 import {
@@ -83,15 +83,14 @@ const git = () =>
 const closeBtn = () => iname('close', 'close', t('关闭', 'Close'))
 const fave = (i) =>
   `<button data-act="star" data-i="${i}" aria-pressed="${stars.includes(i)}" class="fave icon" aria-label="${t('收藏实验', 'Save lab')} ${num(i)}">${icon('book', 18, stars.includes(i) ? 'currentColor' : 'none')}</button>`
-function toast(msg, undo) {
+function toast(msg, undo, restored) {
   const el = $('#toast')
   el.textContent = msg
   if (undo) {
     const button = document.createElement('button')
     button.textContent = t('撤销', 'Undo')
     button.onclick = () => {
-      undo()
-      toast(t('已恢复勾选', 'Checks restored'))
+      if (undo() !== false) toast(restored || t('已恢复勾选', 'Checks restored'))
     }
     el.append(button)
   }
@@ -108,7 +107,11 @@ function toast(msg, undo) {
 async function copy(text) {
   try {
     await navigator.clipboard.writeText(text)
-    toast(t('已复制到剪贴板', 'Copied to clipboard'))
+    if (modal.open && $('#prompt')) {
+      const button = modal.querySelector('[data-act=prompt]')
+      button.innerHTML = icon('check', 16) + t('已复制', 'Copied')
+      button.classList.add('copied')
+    } else toast(t('已复制到剪贴板', 'Copied to clipboard'))
   } catch {
     openDialog(t('请手动复制', 'Copy manually'), '<textarea readonly rows="9"></textarea>')
     $('dialog textarea').value = text
@@ -450,7 +453,7 @@ function card(i, j) {
     `${t(question, enQuestion)}<small class="proper-term">${t('设计里叫「', 'Design term · ')}${t(c[0])}${t('」', '')}</small>`,
     `<p class="simple-story">${t(story, enStory)}</p>
     <a class="btn blue" href="#lab/${l.id}">${t('动手试试', 'Try it')} ${icon('arrow', 16)}</a>
-    <details class="deeper"><summary>${t('深入了解这个设计方法', 'Read the design principle')}</summary>
+    <details class="deeper"><summary>${icon('read', 16)}${t('深入了解这个设计方法', 'Read the design principle')}${icon('down', 16)}</summary>
     <p>${t(c[1])}</p><div class="note"><div class="label">${t('检查自己的设计时，问一问', 'Ask when reviewing your work')}</div>${t(c[2])}</div></details>
     ${l.source ? `<p class="reading-source">${t('案例线索', 'Case notes')} · ${t(l.source)}</p>` : `<p class="reading-source">${t('延伸阅读', 'Further reading')} · <a class="textbtn" target="_blank" rel="noopener" href="${l.ref[1]}">${l.ref[0]} ↗</a></p>`}`,
   )
@@ -499,6 +502,9 @@ function search() {
     add(2, t(w[1], w[2]), t(jobs[w[0]]), `href="#work/${w[0]}"`, [
       w.slice(1, 7),
       jobs[w[0]],
+      synonyms[w[0]] || '',
+      guides[w[0]].format || '',
+      'markdown md',
       i >= 4 && i < 7 ? 'pptx 幻灯片 汇报 presentation' : '',
     ]),
   )
@@ -516,7 +522,7 @@ function search() {
   )
   openDialog(
     t('搜索', 'Search'),
-    `<div class="lookup">${icon('search', 22)}<input autofocus type="search" id="query" placeholder="${t('搜索实验、工具或设计问题', 'Find a lab, tool or design question')}" aria-label="${t('搜索', 'Search')}" autocomplete="off" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="results"></div>
+    `<div class="lookup">${icon('search', 22)}<input autofocus type="text" inputmode="search" id="query" placeholder="${t('搜实验、工具或知识卡', 'Search labs and tools')}" aria-label="${t('搜索', 'Search')}" autocomplete="off" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="results"><button class="clear-query" aria-label="${t('清空搜索', 'Clear search')}" hidden>${icon('close', 15)}</button></div>
  <div class="search-tabs">${names.map((n, i) => `<button data-kind="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
  <div id="results" role="listbox" aria-label="${t('搜索结果', 'Search results')}"></div>
  <div class="search-foot"><span role="status"></span><div><kbd>↑</kbd><kbd>↓</kbd> ${t('选择', 'Navigate')} <kbd>↵</kbd> ${t('打开', 'Open')} <kbd>esc</kbd> ${t('关闭', 'Close')}</div></div>`,
@@ -542,7 +548,8 @@ function search() {
     }
   }
   const renderResults = () => {
-    const term = q.value.trim().toLowerCase()
+    $('.clear-query').hidden = !q.value
+    const term = q.value.trim().normalize('NFKC').toLowerCase()
     const hits = entries.filter(
       (item) =>
         (!kind || item.kind === kind) &&
@@ -588,6 +595,11 @@ function search() {
     const hit = e.target.closest('[role=option]')
     if (hit && e.pointerType === 'mouse' && items.indexOf(hit) !== selected)
       select(items.indexOf(hit), false)
+  }
+  $('.clear-query').onclick = () => {
+    q.value = ''
+    renderResults()
+    q.focus()
   }
   q.oninput = renderResults
   q.onkeydown = (e) => {
@@ -870,6 +882,10 @@ document.addEventListener('click', (e) => {
   }
 })
 addEventListener('keydown', (e) => {
+  if (document.querySelector('#work-dialog[open]')) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') e.preventDefault()
+    return
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     if (modal.open && $('#query')) modal.close()

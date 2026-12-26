@@ -1,5 +1,6 @@
-import { poster } from './previews.js?v=5'
-import { progressFile } from './progress-file.js'
+import { toolHeader, setupDesk, outputFeedback, present } from './work-ui.js?v=7'
+import { poster } from './previews.js?v=7'
+import { progressFile } from './progress-file.js?v=7'
 import { labs } from './content.js?v=5'
 import { workCopy, outlines, guides } from './work-content.js?v=3'
 import { icon, colors } from './art.js?v=4'
@@ -11,7 +12,6 @@ const esc = (s) =>
     .replaceAll('"', '&quot;')
 const drafts = new Map()
 const no = (n) => String(n + 1).padStart(2, '0')
-const cssTitle = (n, label) => `<div class="eyebrow"><i></i>WORK ${no(n)} · ${label}</div>`
 
 export function showWork(main, id, t, copy, toast) {
   const en = t(false, true)
@@ -238,7 +238,7 @@ export function showWork(main, id, t, copy, toast) {
   }
   function editor() {
     if (deck)
-      return `<div class="slide-tabs">${deck.map((s, j) => `<button data-cmd="page" data-index="${j}" aria-pressed="${j === d.step}">${no(j)} ${tr(s)}</button>`).join('')}</div>${field(d.step * 2)}${field(d.step * 2 + 1)}${artwork()}<div class="srow">${pager(-1)}<small>${d.step + 1} / 6</small>${pager(1)}</div>`
+      return `<div class="slide-tabs">${deck.map((s, j) => `<button data-cmd="page" data-index="${j}" aria-pressed="${j === d.step}"><span class="film film${j}">${d.images?.[j] ? `<img src="${d.images[j].src}" alt="">` : '<i></i><i></i><i></i>'}</span><span>${no(j)} ${tr(s)}</span></button>`).join('')}</div>${field(d.step * 2)}${field(d.step * 2 + 1)}${artwork()}<div class="srow">${pager(-1)}<small>${d.step + 1} / 6</small>${pager(1)}</div>`
     if (id === 'funnel')
       return (
         field(0) +
@@ -284,10 +284,8 @@ export function showWork(main, id, t, copy, toast) {
   function layout() {
     const open = main.querySelector('.method')?.open
     const mobile = window.matchMedia('(max-width:865px)').matches
-    main.innerHTML = `<section class="page wrap workshop"><div class="trail"><a href="#work">${icon('back')}${t('全部工作实战', 'All workshops')}</a></div>
- <div class="pagehead">${cssTitle(index, title)}<h1>${tr(w, 3)}</h1><p>${tr(w, 5)}</p></div>
- <details class="method" ${open ? 'open' : ''}><summary>${t('怎么做 · 三步练习', 'How to do it · Three steps')}</summary><ol>${guide.steps.map((step) => `<li>${t(step)}</li>`).join('')}</ol><a class="textbtn" href="#lab/${guide.lab}">${t('配套实验', 'Try the lab')} · ${t(practice.title)} ${icon('arrow', 15)}</a></details>
- <div class="workgrid"><div class="work-jumps" role="group" aria-label="${t('工作区导航','Workshop navigation')}"><button data-act="jump-work" data-i="0" aria-current="location">${icon('list',16)}${t('编辑','Edit')}</button><button data-act="jump-work" data-i="1">${icon('read',16)}${t('预览','Preview')}</button><button data-act="jump-work" data-i="2">${icon('download',16)}${t('导出','Export')}</button></div><div class="panel writer" tabindex="-1"><div class="srow"><h3>${deck ? t('逐页编写', 'Slide editor') : t('填入材料', 'Inputs')}</h3>
+    main.innerHTML = `<section class="page wrap workshop" data-tool="${id}">${toolHeader(id, t, w, guide, practice, open)}
+ <div class="workgrid"><div class="work-jumps" role="group" aria-label="${t('工作区导航', 'Workshop navigation')}"><button data-act="jump-work" data-i="0" aria-current="location">${icon('list', 16)}${t('编辑', 'Edit')}</button><button data-act="jump-work" data-i="1">${icon('read', 16)}${t('预览', 'Preview')}</button><button data-act="jump-work" data-i="2">${icon('download', 16)}${t('导出', 'Export')}</button></div><div class="panel writer" tabindex="-1"><div class="srow"><h3>${deck ? t('逐页编写', 'Slide editor') : t('填入材料', 'Inputs')}</h3>
  <button class="textbtn" data-cmd="example">${d.example ? (drafts.has(key + 'draft') ? t('回到草稿', 'Resume draft') : t('从空白开始', 'Start blank')) : t('查看示例', 'View example')} ${icon('arrow', 15)}</button></div>
  <div class="srow"><div class="hint" id="kind">${note()}</div><button class="textbtn jump" data-cmd="preview">${t('预览 ↓', 'Preview ↓')}</button></div>
  ${id === 'critique' && mobile ? `<div id="visual"></div>` : ''}${editor()}</div>
@@ -338,6 +336,7 @@ export function showWork(main, id, t, copy, toast) {
           }
         },
       )
+    setupDesk(main, id, t, deck ? () => present(t, title, id, d.step, deck, slide) : null)
     if (id === 'critique') visual()
     if (deck) {
       const chooser = main.querySelector('.attach input')
@@ -370,10 +369,10 @@ export function showWork(main, id, t, copy, toast) {
   }
   function visual() {
     const v = main.querySelector('#visual')
-    v.innerHTML = `<div class="srow"><div class="seg">${[0, 1].map((n) => `<button data-cmd="variant" data-index="${n}" aria-pressed="${d.variant === n}">${t('票面', 'Ticket')} ${'AB'[n]}</button>`).join('')}</div>
+    v.innerHTML = `<div class="srow"><div class="seg">${(d.image ? [0, 1, 2] : [0, 1]).map((n) => `<button data-cmd="variant" data-index="${n}" aria-pressed="${d.variant === n}">${n === 2 ? t('配图', 'Image') : t('票面', 'Ticket') + ' ' + 'AB'[n]}</button>`).join('')}</div>
  <label class="sbtn">${t('本地看图', 'Open image')}<input class="upload" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
  ${d.variant === 2 ? `<img src="${d.image}" alt="${t('待评价界面', 'Your image')}">` : `<div class="boarding v${d.variant}"><small>IN 122 · ${t('已出票', 'ISSUED')}</small><div class="journey"><b>08:30</b><span>${t('海岸站', 'Coast')} → ${t('北站', 'North')}</span><strong>${t('站台', 'Gate')} 06</strong></div><div class="srow"><small>TKT 3057-19</small><span>${t('查看车票', 'View ticket')}</span></div></div>`}`
-    v.querySelector('input').onchange = (e) => {
+    v.querySelector('input').onchange = async (e) => {
       const file = e.target.files[0]
       if (!file) return
       if (
@@ -381,6 +380,21 @@ export function showWork(main, id, t, copy, toast) {
         file.size > 12 * 1024 * 1024
       ) {
         toast(t('请选 12 MB 内的 PNG、JPEG 或 WebP', 'Choose a PNG, JPEG or WebP under 12 MB'))
+        return
+      }
+      const url = URL.createObjectURL(file)
+      try {
+        const img = new Image()
+        img.src = url
+        await img.decode()
+        if (!e.target.isConnected) {
+          URL.revokeObjectURL(url)
+          return
+        }
+      } catch {
+        URL.revokeObjectURL(url)
+        e.target.value = ''
+        toast(t('图片无法读取，请重新选择', 'Could not read this image'))
         return
       }
       if (d.example) {
@@ -392,10 +406,17 @@ export function showWork(main, id, t, copy, toast) {
           })
       }
       if (d.image) URL.revokeObjectURL(d.image)
-      d.image = URL.createObjectURL(file)
+      d.image = url
       d.variant = 2
       layout()
     }
+  }
+  function slide(s) {
+    const pic = d.images?.[s]
+    const cover = s === 0 || s === 5
+    return `<div class="slide slide${s}"><small>${esc(title)}　 / 　${no(s)}　　${tr(deck[s], 0)}</small>
+ <div class="slide-body ${pic || cover ? 'visual-slide' : s % 2 ? 'split-slide' : 'plain-slide'}"><div class="claim"><h3>${text(2 * s)}</h3>${pic || cover ? `<p>${text(2 * s + 1)}</p>` : ''}</div>
+ ${pic ? `<img src="${pic.src}" alt="${t('本页配图', 'Slide image')}">` : cover ? '<div class="slide-mark"><i></i><i></i><i></i></div>' : `<p>${text(2 * s + 1)}</p>`}</div><div class="slide-track" style="--pct:${((s + 1) / 6) * 100}%"></div></div>`
   }
   function refresh() {
     const live = main.querySelector('#live')
@@ -406,12 +427,9 @@ export function showWork(main, id, t, copy, toast) {
     let html = '',
       valid = true
     if (deck) {
-      const s = d.step
-      const pic = d.images?.[s]
-      const cover = s === 0 || s === 5
-      html = `<div class="slide slide${s}"><small>${esc(title)}　 / 　${no(s)}　　${tr(deck[s], 0)}</small>
- <div class="slide-body ${pic || cover ? 'visual-slide' : s % 2 ? 'split-slide' : 'plain-slide'}"><div class="claim"><h3>${text(2 * s)}</h3>${pic || cover ? `<p>${text(2 * s + 1)}</p>` : ''}</div>
- ${pic ? `<img src="${pic.src}" alt="${t('本页配图', 'Slide image')}">` : cover ? '<div class="slide-mark"><i></i><i></i><i></i></div>' : `<p>${text(2 * s + 1)}</p>`}</div><div class="slide-track" style="--pct:${((s + 1) / 6) * 100}%"></div></div><div class="hint">${t('每页先给出一个判断，再放证据。演讲者备注里保留本页要回答的问题。', 'One claim per slide. Support it with evidence. Each guiding question goes into the speaker notes.')}</div>`
+      html =
+        slide(d.step) +
+        `<div class="hint">${t('每页先给出一个判断，再放证据。演讲者备注里保留本页要回答的问题。', 'One claim per slide. Support it with evidence. Each guiding question goes into the speaker notes.')}</div>`
     } else if (id === 'competition') {
       const rows = [t('入口', 'Entry'), t('操作', 'Task'), t('恢复', 'Recovery')]
       const entry = (x) => esc(x).replaceAll('|', '\\|').replaceAll('\n', ' ')
@@ -511,7 +529,8 @@ export function showWork(main, id, t, copy, toast) {
         list.push('## ' + guide + '\n' + questions.map((s, i) => i + 1 + '. ' + s).join('\n'))
       }
     }
-    live.innerHTML = html
+    outputFeedback(live, html)
+    main.querySelector('.result').classList.toggle('invalid', !valid)
     output = '# ' + title + (d.example ? ' · ' + note() : '') + '\n\n' + list.join('\n\n')
     main.querySelectorAll('[data-cmd=copy],[data-cmd=md]').forEach((el) => (el.disabled = !valid))
   }
@@ -528,6 +547,7 @@ export function showWork(main, id, t, copy, toast) {
       case 'page':
         d.step = n
         layout()
+        main.querySelector('.slide-tabs [aria-pressed=true]').focus({ preventScroll: true })
         main.querySelector('.writer').scrollIntoView({ block: 'nearest' })
         break
       case 'variant':
@@ -551,15 +571,24 @@ export function showWork(main, id, t, copy, toast) {
         a.download = 'ink-' + id + '.md'
         a.click()
         setTimeout(() => URL.revokeObjectURL(a.href), 1500)
+        toast(t('已生成 Markdown 文件', 'Markdown file ready'))
         break
       }
       case 'ppt':
         cmd.disabled = true
+        const caption = cmd.innerHTML
+        cmd.setAttribute('aria-busy', 'true')
+        cmd.textContent = t('正在生成…', 'Preparing…')
         exportSlides(title, deck, d.values.slice(), d.example, id, t, tr, d.images?.slice())
+          .then(() => toast(t('已生成 6 页 PPTX', '6-slide deck ready')))
           .catch(() =>
             toast(t('导出失败，请检查网络后重试。', 'Could not load the exporter. Retry.')),
           )
-          .finally(() => (cmd.disabled = false))
+          .finally(() => {
+            cmd.disabled = false
+            cmd.innerHTML = caption
+            cmd.removeAttribute('aria-busy')
+          })
     }
   }
   layout()
@@ -607,10 +636,11 @@ async function exportSlides(title, deck, values, example, id, t, tr, images = []
   deck.forEach((s, i) => {
     const page = ppt.addSlide(),
       accent = i === 0 || i === 5
+    const brand = { annual: '08665F', promotion: '5634AD', upgrade: '244CE3' }[id]
     const ink = accent ? 'FFFFFF' : '121B34',
       sub = accent ? 'DFE8FF' : '41506D',
-      blue = accent ? 'FFFFFF' : '264FF5'
-    page.background = { color: i === 0 ? '264FF5' : i === 5 ? '121B34' : 'F7F9FF' }
+      blue = accent ? 'FFFFFF' : brand
+    page.background = { color: i === 0 ? brand : i === 5 ? '121B34' : 'F7F9FF' }
     function label(text, x, y, w, h, fontSize, color, bold = false) {
       page.addText(text, {
         x,
@@ -676,17 +706,27 @@ async function exportSlides(title, deck, values, example, id, t, tr, images = []
           altText: tr(s),
         })
       } else {
-        const fills = i === 0 ? ['6C90FF', 'A7BFFF', 'FFFFFF'] : ['2440A6', '4F7EFF', 'AFC3FF']
-        fills.forEach((color, j) => shape('diamond', 8.95, 4.05 - j * 0.67, 3.42, 1.75, color))
+        const fills =
+          id === 'annual'
+            ? ['41AB94', '8EE2CA', 'F7FFF9']
+            : id === 'promotion'
+              ? ['9275DF', 'C7B4FF', 'FFF9FF']
+              : ['6C90FF', 'A7BFFF', 'FFFFFF']
+        fills.forEach((color, j) => {
+          if (id === 'annual')
+            shape('rect', 8.9 + j * 1.18, 4.7 - j * 0.89, 0.97, 1.32 + j * 0.89, color)
+          else if (id === 'promotion') shape('chevron', 8.75 + j * 1.04, 2.91, 1.67, 2.72, color)
+          else shape('diamond', 8.95, 4.05 - j * 0.67, 3.42, 1.75, color)
+        })
       }
     } else if (i % 2) {
       shape('rect', 6.75, 2.28, 5.74, 3.96, 'E9EFFF')
-      shape('rect', 6.75, 2.28, 0.065, 3.96, '264FF5')
+      shape('rect', 6.75, 2.28, 0.065, 3.96, brand)
       label(claim, 0.85, 2.28, 5.48, 3.96, size(claim, 32, 56), ink, true)
       label(proof, 7.16, 2.5, 4.98, 3.5, size(proof, 18, 182), sub)
     } else {
       label(claim, 0.85, 2.18, 11.58, 1.75, size(claim, 34, 76), ink, true)
-      shape('rect', 0.85, 4.15, 0.69, 0.06, '264FF5')
+      shape('rect', 0.85, 4.15, 0.69, 0.06, brand)
       label(proof, 0.85, 4.47, 11.44, 1.95, size(proof, 19, 236), sub)
     }
     shape('rect', 0.85, 6.96, 11.62, 0.038, accent ? '5978CE' : 'D9E2FC')
@@ -697,13 +737,40 @@ async function exportSlides(title, deck, values, example, id, t, tr, images = []
 }
 
 import { groupsAtWork } from './tool-content.js'
-import { openKit } from './tools.js?v=5'
+import { openKit } from './tools.js?v=7'
 let group = 0
+export const synonyms = {
+  schedule: '延期 需求变更 日历 deadline timeline',
+  brief: '需求沟通 澄清 brief',
+  priority: '排序 人天 rice planning',
+  decisions: '复核 意见 纪要 会议 review',
+  voices: '用户反馈 归类 分类',
+  contrast: '取色 配色 对比度 wcag hex accessibility',
+  fit: '国际化 语言 截断 本地化 溢出 i18n',
+  compare: '像素 截图 验收 还原度 diff',
+  states: '异常 空状态 checklist',
+  roles: '矩阵 权限表 rbac',
+  events: '数据分析 埋点 analytics tracking',
+  research: '用户访谈 招募 调研 interview',
+  critique: '审美 评价',
+  annual: '年终 总结 述职',
+  promotion: '述职 职级 晋升',
+  upgrade: '升级 复盘 改版',
+  funnel: '转化率 流失 analytics',
+  system: '设计系统 组件库 复用率',
+}
+
 function catalogue(main, t, tr) {
-  main.innerHTML = `<section class="page wrap work"><div class="pagehead"><div class="eyebrow"><i></i>UX AT WORK</div><h1>${t('工作实战', 'Workshops')} <sup>20</sup></h1><p>${t('先试用示例，再换成自己的材料。做完直接导出，没做完可保存进度。', 'Start with an example, add your own material and export a working document.')}</p></div>
- <div class="kit-tabs">${[['全部工具', 'All tools'], ...groupsAtWork].map((g, i) => `<button data-group="${i}" aria-pressed="${i === group}">${tr(g)}</button>`).join('')}</div><div id="shelves"></div></section>`
+  main.innerHTML = `<section class="page wrap work"><div class="pagehead"><div><div class="eyebrow"><i></i>UX AT WORK</div><h1>${t('工作实战', 'Workshops')} <sup>20</sup></h1><p>${t('先试用示例，再换成自己的材料。做完直接导出，没做完可保存进度。', 'Start with an example, add your own material and export a working document.')}</p></div>
+ <div class="desk-search">${icon('search', 18)}<input type="text" id="find-tool" aria-label="${t('搜索工作工具', 'Search workshops')}" placeholder="${t('搜索工具、任务或文件格式', 'Search tools, tasks or formats')}" autocomplete="off"><button hidden type="button" aria-label="${t('清空', 'Clear')}">${icon('close', 15)}</button></div></div>
+ <div class="kit-tabs">${[['全部工具', 'All tools'], ...groupsAtWork].map((g, i) => `<button data-group="${i}" aria-pressed="${i === group}">${tr(g)}</button>`).join('')}</div><div class="desk-found" role="status"></div><div id="shelves"></div></section>`
+  const query = main.querySelector('#find-tool')
+  const clear = main.querySelector('.desk-search button')
+  const shelves = main.querySelector('#shelves')
   function show() {
-    main.querySelector('#shelves').innerHTML = groupsAtWork
+    const search = query.value.trim().normalize('NFKC').toLowerCase()
+    clear.hidden = !query.value
+    shelves.innerHTML = groupsAtWork
       .map((g, j) =>
         group && group !== j + 1
           ? ''
@@ -713,12 +780,57 @@ function catalogue(main, t, tr) {
                 const i = workCopy.findIndex((x) => x[0] === id),
                   w = workCopy[i],
                   art = 24 + i,
-                  fmt = guides[id].format
-                return `<article class="labcard" style="--bg:${colors[art][0]};--color:${colors[art][1]}"><a href="#work/${id}"><div class="poster"><small>W. ${no(i)}</small>${poster(art,t(false,true))}</div><div class="summary"><h3>${tr(w, 3)}${icon('out', 18)}</h3><p>${tr(w, 5)}</p><div class="metadata">${tr(w, 1)}<span>${outlines[id] ? 'PPTX + MD' : !fmt || fmt === 'MD' ? 'Markdown' : fmt + ' + MD'}</span></div></div></a></article>`
+                  fmt = guides[id].format,
+                  formats = outlines[id]
+                    ? 'PPTX + MD'
+                    : !fmt || fmt === 'MD'
+                      ? 'Markdown'
+                      : fmt + ' + MD'
+                const terms = [
+                  ...w.slice(0, 7),
+                  ...g.slice(0, 2),
+                  synonyms[id],
+                  formats,
+                  'markdown md',
+                ]
+                  .join(' ')
+                  .toLowerCase()
+                if (search && !search.split(/\s+/).every((x) => terms.includes(x))) return ''
+                return `<article class="labcard" style="--bg:${colors[art][0]};--color:${colors[art][1]}"><a href="#work/${id}"><div class="poster"><small>W. ${no(i)}</small>${poster(art, t(false, true))}</div><div class="summary"><h3>${tr(w, 3)}${icon('out', 18)}</h3><p>${tr(w, 5)}</p><div class="metadata">${tr(w, 1)}<span>${formats}</span></div></div></a></article>`
               })
               .join('')}</div>`,
       )
       .join('')
+    const count = shelves.querySelectorAll('article').length
+    main.querySelector('.desk-found').textContent = search
+      ? t(
+          '匹配到 ' + count + ' 个工具',
+          count + (count === 1 ? ' matching tool' : ' matching tools'),
+        )
+      : ''
+    for (const list of shelves.querySelectorAll('.cards:empty')) {
+      list.previousElementSibling.remove()
+      list.remove()
+    }
+    if (!count) {
+      shelves.innerHTML = `<div class="desk-empty">${icon('search', 26)}<h3>${t('没有找到匹配的工具', 'No tools found')}</h3><p>${t('试试「排期」「汇报」或「对比度」。', 'Try “schedule”, “PPTX” or “contrast”.')}</p><button class="btn">${t('查看全部工具', 'Show all tools')}</button></div>`
+      shelves.querySelector('button').onclick = () => {
+        query.value = ''
+        main.querySelector('[data-group="0"]').click()
+        query.focus()
+      }
+    }
+  }
+  query.oninput = show
+  clear.onclick = () => {
+    query.value = ''
+    show()
+    query.focus()
+  }
+  query.onkeydown = (e) => {
+    if (e.isComposing) return
+    if (e.key === 'Escape') clear.click()
+    if (e.key === 'Enter') shelves.querySelector('article a')?.click()
   }
   main.querySelectorAll('[data-group]').forEach(
     (b, i) =>

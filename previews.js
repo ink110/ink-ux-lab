@@ -70,12 +70,26 @@ export function poster(i, en = false) {
       amount,
       text(title, 75, 124, 15, mute) + text(value, 303, 128, 23, accent || blue, 620, 'end'),
     )
-  const deck = (n, topic, section) =>
-    box(58, 46, 264, 116, '#132048', 12) +
-    text('0' + n + ' / 06', 76, 75, 13, '#a8c3ff') +
-    text('PPTX', 304, 75, 12, '#a8c3ff', 600, 'end') +
-    text(topic, 76, 110, 21, '#fff', 650) +
-    text(section, 76, 139, 14, '#dfebff')
+  const deck = (n, topic, section) => {
+    const color = ['#244ce3', '#08665f', '#5634ad'][n]
+    const mark = Array.from({ length: 3 }, (_, j) => {
+      const x = 234 + j * 20
+      const fill = ['#ffffff50', '#ffffff95', '#fff'][j]
+      return n === 0
+        ? `<path d="M263 ${123 - j * 14}l34 -16 -34 -16 -34 16Z" fill="${fill}"/>`
+        : n === 1
+          ? box(x, 107 - 14 * j, 15, 24 + 14 * j, fill, 2)
+          : `<path d="M${x - 9} 76h16l14 22 -14 22h-16l14-22Z" fill="${fill}"/>`
+    }).join('')
+    return (
+      box(58, 46, 264, 116, color, 12) +
+      text('01 / 06', 76, 73, 13, '#eff4ff') +
+      text('PPTX', 304, 73, 12, '#eff4ff', 600, 'end') +
+      text(topic, 76, 106, 18, '#fff', 650) +
+      text(section, 76, 139, 13, '#f1f5ff') +
+      mark
+    )
+  }
   const frames = [
     () => split(t('订单列表', 'Orders'), t('已选 4 / 12', '4 of 12 selected'), miniTable),
     () =>
@@ -289,56 +303,51 @@ export function poster(i, en = false) {
           text('G204', 204, 142, 14),
       ),
     () =>
-      deck(
-        1,
-        t('产品升级汇报', 'Product update'),
-        t('旧版问题与设计取舍', 'Friction and trade-offs'),
-      ),
+      deck(0, t('产品升级汇报', 'Product update'), t('旧版问题与设计取舍', 'Design trade-offs')),
     () =>
       deck(1, t('年度工作总结', 'Annual review'), t('目标、结果与差距', 'Goals, results, gaps')),
-    () =>
-      deck(1, t('晋升答辩', 'Promotion case'), t('个人贡献与团队复用', 'Decisions and adoption')),
+    () => deck(2, t('晋升答辩', 'Promotion case'), t('个人贡献与团队复用', 'Impact and adoption')),
 
     () =>
       split(
         t('夜班交接', 'Shift change'),
         t('需求澄清', 'Brief'),
-        rows(
-          t('需要核对', 'Check'),
-          t('3 张表', '3 tables'),
-          t('漏单记录', 'Misses'),
-          t('2 次', '2'),
-        ),
+        box(76, 98, 153, 24, '#edf2ff', 7) +
+          text(t('想加一张大屏', 'Add a dashboard'), 86, 115, 14, blue) +
+          box(115, 128, 188, 24, '#e1f6ee', 7) +
+          text(t('要解决的具体问题是？', 'Which problem?'), 127, 145, 14, '#076051'),
       ),
     () =>
       split(
         t('可用 10 人天', '10 days available'),
         '',
-        rows(
-          t('保存筛选', 'Save filters'),
-          t('4 人天', '4 days'),
-          t('失败重试', 'Retry errors'),
-          t('5 人天', '5 days'),
-        ),
+        [135, 120, 40]
+          .map(
+            (x, j) =>
+              box(76, 99 + 19 * j, x, 12, ['#3159ec', '#13a28e', '#c3cce2'][j], 4) +
+              text(['135', '120', '40'][j], 302, 110 + 19 * j, 13, dark, 600, 'end'),
+          )
+          .join(''),
       ),
     () =>
       split(
         t('交付排期', 'Timeline'),
         '06 / 08',
-        text(t('新增导出', 'New export'), 76, 112, 15) +
-          box(76, 124, 220, 10, light) +
-          box(76, 124, 153, 10, blue),
+        [0, 1, 2, 3, 4, 5, 6]
+          .map((j) => box(76 + j * 33, 97, 28, 55, j > 4 ? '#edf1fa' : '#f3f6fd', 3))
+          .join('') +
+          box(76, 99, 75, 13, blue, 4) +
+          box(151, 117, 103, 13, '#14a389', 4) +
+          box(238, 135, 65, 13, '#e17945', 4),
       ),
     () =>
       split(
         t('评审纪要', 'Review log'),
         t('已采纳', 'Accepted'),
-        rows(
-          t('保留快速开通', 'Keep quick setup'),
-          t('设计', 'Design'),
-          t('复核日期', 'Review date'),
-          t('待定', 'TBD'),
-        ),
+        check(76, 99) +
+          text(t('保留快速开通', 'Keep quick setup'), 104, 113, 15, dark) +
+          check(76, 128, false) +
+          text(t('补充完整数据', 'Confirm the data'), 104, 142, 15, mute),
       ),
     () =>
       split(

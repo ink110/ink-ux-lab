@@ -122,6 +122,10 @@ def run(page, touch):
     expect(f('.checkgroup.complete')).to_have_count(30)
     hit('footer [data-act=skill]')
     hit('[data-act=prompt]')
+    expect(f('[data-act=prompt]')).to_have_class('btn copied')
+    with page.expect_download() as skill:
+        hit('dialog a[download]')
+    assert skill.value.suggested_filename == 'SKILL.md'
     hit('dialog [data-act=close]')
     hit('header [data-act=lang]')
     expect(f('#scope')).to_be_visible()

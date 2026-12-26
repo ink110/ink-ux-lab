@@ -28,8 +28,17 @@ function position() {
   if (!anchor.isConnected) return close()
   const box = anchor.getBoundingClientRect()
   if (box.bottom < 0 || box.top > innerHeight) return close()
-  const width = Math.min(innerWidth - 24, Math.max(box.width, anchor.id === 'category' ? 200 : 184))
-  const above = box.top - 16,
+  const width = Math.min(innerWidth - 24, Math.max(box.width, anchor.id === 'category' ? 200 : 224))
+  list.style.width = width + 'px'
+  const gap =
+    box.top > 140
+      ? Math.max(
+          16,
+          document.querySelector('.work-jumps')?.getBoundingClientRect().bottom || 0,
+          document.querySelector('#top')?.getBoundingClientRect().bottom || 0,
+        )
+      : 16
+  const above = box.top - gap - 6,
     below = innerHeight - box.bottom - 16,
     up = below < Math.min(344, list.scrollHeight + 4) && above > below
   const left = Math.max(
@@ -65,6 +74,7 @@ function open(button) {
   button.setAttribute('aria-expanded', 'true')
   button.setAttribute('aria-controls', list.id)
   list.setAttribute('aria-label', button.getAttribute('aria-label'))
+  list.classList.toggle('desk-options', !!button.closest('.workshop'))
   const options = JSON.parse(button.dataset.choices)
   list.innerHTML = options
     .map(

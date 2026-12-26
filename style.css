@@ -341,7 +341,6 @@ html[lang='en'] .intro h1 {
 }
 .btn:hover {
   border-color: #a4b2d1;
-  transform: translateY(-1px);
   box-shadow: 0 4px 13px #1426680d;
 }
 .btn:active {

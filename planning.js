@@ -1,3 +1,5 @@
+import { finishList, decisionCard } from './work-ui.js?v=7'
+import { isDate } from './work-controls.js?v=7'
 import { esc } from './sim-ui.js'
 const pct = (x) => +(x * 100).toFixed(1) + '%'
 const lines = (s) =>
@@ -179,6 +181,7 @@ const priority = {
         +score.toFixed(2),
         (100 * score) / (sorted[0].score || 1),
         plan + ' · ' + r[4] + t(' 人天', ' days'),
+        fits ? 'planned' : 'later',
       )
     }
     const summary =
@@ -228,7 +231,7 @@ const schedule = {
         f('start', t('开始日', 'Start date'), 'date'),
         f('hours', t('每天可用小时', 'Hours per day'), 'number'),
       ) +
-      f('off', t('另行休息日 · YYYY-MM-DD，逗号分隔', 'Days off · YYYY-MM-DD, comma separated')) +
+      f('off', t('额外休息日 · 可多选', 'Additional days off · Select multiple')) +
       list(
         labels[0],
         (g) => g(0, labels[0]) + grid(g(1, labels[1], 'number'), g(2, labels[2], mode)),
@@ -239,14 +242,11 @@ const schedule = {
       'One person, sequential work. Includes start day and skips weekends and entered days off. No makeup workdays.',
     )
     if (
-      !/^\d{4}-\d\d-\d\d$/.test(d.start) ||
+      !isDate(d.start) ||
       !number(d.hours, 1, 24) ||
       !d.rows.length ||
       d.rows.some(([n, h]) => !n.trim() || !number(h, 0.01, 1000)) ||
-      days.some(
-        (x) =>
-          !/^\d{4}-\d\d-\d\d$/.test(x) || !Number.isFinite(Date.parse(x)) || iso(new Date(x)) !== x,
-      )
+      days.some((x) => !isDate(x))
     )
       return {
         edit,
@@ -304,13 +304,7 @@ const schedule = {
         callout(summary, delta > 0) +
         bar(t('原计划', 'Before'), +old.toFixed(2) + ' h', (old / Math.max(old, now)) * 100) +
         bar(t('调整后', 'After'), +now.toFixed(2) + ' h', (now / Math.max(old, now)) * 100) +
-        block(
-          t('逐项完成日', 'Finish by task'),
-          rows
-            .slice(1)
-            .map((r) => r[0] + ' · ' + r[3] + ' → ' + r[4])
-            .join('\n'),
-        ) +
+        finishList(t, rows) +
         hint(note),
     }
   },
@@ -366,13 +360,13 @@ const decisions = {
         const open = +r[1] === 0 || +r[1] === 3
         if (open) pending++
         const missing = [0, 2, ...(open ? [3, 4] : [])]
-          .filter((i) => !r[i].trim())
+          .filter((i) => !r[i].trim() || (i === 4 && !isDate(r[i])))
           .map((i) => labels[i])
         if (missing.length) gaps++
         const row = [r[0], options[r[1]], ...r.slice(2), missing.join(' / ')]
         rows.push(row)
         return (
-          block(row[1] + ' · ' + row[0], row.slice(2, 5).filter(Boolean).join(' · ')) +
+          decisionCard(row, +r[1]) +
           (missing.length ? callout(t('请补充 ', 'Supply ') + row[5], true) : '')
         )
       })
@@ -553,7 +547,7 @@ const usability = {
     const edit =
       f('task', t('测试任务', 'Task')) +
       f('finish', t('成功标准', 'Finish line')) +
-      `<div class="srow"><b class="elapsed">${d.running ? Math.floor((Date.now() - d.running) / 1000) : 0} s</b>${button('clock', d.running ? t('结束并记录一次', 'Stop and log attempt') : t('开始一次计时', 'Time an attempt'), 'sbtn primary')}</div>` +
+      `<div class="srow stopwatch ${d.running ? 'timing' : ''}"><b class="elapsed">${d.running ? Math.floor((Date.now() - d.running) / 1000) : 0} s</b>${button('clock', d.running ? t('结束并记录一次', 'Stop and log attempt') : t('开始一次计时', 'Time an attempt'), 'sbtn primary')}</div>` +
       list(
         t('尝试', 'Attempt'),
         (g) =>

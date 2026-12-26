@@ -56,7 +56,9 @@
 
 ## 今天要交付什么？
 
-手机上可以随时点「编辑」「预览」「导出」跳到对应位置，已经填好的内容会保留。
+在[工具目录](https://ink110.github.io/ink-ux-lab/#work)输入「排期」「取色」或「PPTX」，按任务和文件格式找工具。点「使用指南」看操作步骤和配套实验。手机上可以点「编辑」「预览」「导出」跳到对应位置。
+
+在[变更排期](https://ink110.github.io/ink-ux-lab/#work/schedule)里选几个额外休息日，查看每项工作的交付日怎么变化。打开[文字对比度](https://ink110.github.io/ink-ux-lab/#work/contrast)，点色块，在选色时直接看对比度。
 
 **评审通过后，开发问“提交超时怎么办？”** 打开 [异常状态清单](https://ink110.github.io/ink-ux-lab/#work/states)，选中「编辑与提交」。把超时后的查单与重试规则改成项目约定，核验后勾选，再把 CSV 交给研发和测试。
 
@@ -74,9 +76,9 @@
 
 [![本地截图对照、位置标注与验收记录](assets/compare.png)](https://ink110.github.io/ink-ux-lab/#work/compare)
 
-**再回来继续做**　每项工具都提供三步练习、示例、个人草稿和 Markdown 导出。在「保存 / 打开进度」下载 JSON 文件，下次用相同语言打开同一工具，载入文件继续编辑。进度文件含填写的材料，请按项目要求保管。配图和计时器不保存在文件中。
+**再回来继续做**　每项工具都提供使用指南、示例、个人草稿和 Markdown 导出。在「保存 / 打开进度」下载 JSON 文件，下次用相同语言打开同一工具，载入文件继续编辑。进度文件含填写的材料，请按项目要求保管。配图和计时器不保存在文件中。
 
-**把结果带回团队**　表格工具支持 CSV 下载。三种汇报各有六页，可逐页添加配图。导出的标题和正文能在 PowerPoint 中继续编辑，演讲者备注保留每页要回答的问题。
+**把结果带回团队**　表格工具支持 CSV 下载。三种汇报各有六页，可逐页添加配图。点「放映」预演，按左右方向键切页，按 Esc 退出。导出的标题和正文能在 PowerPoint 中继续编辑，演讲者备注保留每页要回答的问题。
 
 **English** · [Open all 20 workshops](https://ink110.github.io/ink-ux-lab/?lang=en#work) for planning, research, interface QA, handoff and presentations. Export Markdown, CSV, annotated PNG, CSS or editable PPTX where supported. Download a local progress file to resume later.
 
@@ -189,6 +191,7 @@ python3 -m venv .venv
 .venv/bin/python tests/progress.py
 .venv/bin/python tests/studio.py
 .venv/bin/python tests/entries.py
+.venv/bin/python tests/desk.py
 .venv/bin/python tests/review.py
 ```
 

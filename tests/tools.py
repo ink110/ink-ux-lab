@@ -165,7 +165,7 @@ def check(page, width, lang):
             expect(find('.diff-frame canvas')).to_be_visible()
             field('mode').click()
             page.locator('#ink-options [data-value="' + str('2') + '"]').click()
-            assert find('canvas').evaluate("c=>c.getContext('2d').getImageData(100,100,1,1).data[0]") == 0
+            assert canvas.evaluate("c=>c.getContext('2d').getImageData(100,100,1,1).data[0]") == 0
             find('[data-pic=right]').set_input_files('assets/workshops.png')
             expect(cmd('extra')).to_be_disabled()
         cmd('switch').click()

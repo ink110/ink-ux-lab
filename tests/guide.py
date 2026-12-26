@@ -100,9 +100,8 @@ def test(page, lang, width):
                 story = find("dialog .simple-story").inner_text()
                 assert len(story) > 20 and "undefined" not in story
                 seen.add(story)
-                if len(seen) % 12 == 1:
-                    find("dialog .deeper summary").click()
-                    expect(find("dialog .deeper .note")).to_be_visible()
+                find("dialog .deeper summary").click()
+                expect(find("dialog .deeper .note")).to_be_visible()
                 page.keyboard.press("Escape")
     assert len(seen) == 60 and len(links) == 30
     page.goto(base + "#map")

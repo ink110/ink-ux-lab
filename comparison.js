@@ -72,7 +72,7 @@ export const compare = {
     const levels = t(['阻断', '影响使用', '视觉细节'], ['Blocking', 'Usability', 'Visual detail'])
     const modes = t(['左右分割', '透明叠加', '差值'], ['Wipe', 'Overlay', 'Difference'])
     const upload = (key, i) =>
-      `<label class="kit-upload">${names[i]}<input type="file" accept="image/png,image/jpeg,image/webp" data-pic="${key}"><span>${d[key] ? d[key].width + ' × ' + d[key].height : t('选择本地图片', 'Open local file')}</span></label>`
+      `<label class="kit-upload">${d[key] ? '<canvas class="thumb" aria-hidden="true"></canvas>' : '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4m-5 5 5-5 5 5M3 14v5h18v-5"/></svg>'}${names[i]}<input type="file" accept="image/png,image/jpeg,image/webp" data-pic="${key}"><span>${d[key] ? d[key].width + ' × ' + d[key].height : t('选择本地图片', 'Open local file')}</span></label>`
     const edit =
       grid(upload('left', 0), upload('right', 1)) +
       hint(
@@ -151,8 +151,32 @@ export const compare = {
     function after() {
       for (const k of ['left', 'right']) {
         const input = $(`[data-pic="${k}"]`)
-        input.onchange = async () => {
-          const file = input.files[0]
+        const zone = input.closest('label')
+        const thumb = zone.querySelector('canvas')
+        if (thumb && d[k] && !thumb.dataset.ready) {
+          thumb.width = 260
+          thumb.height = Math.max(1, Math.min(340, Math.round((260 * d[k].height) / d[k].width)))
+          const scale = Math.min(thumb.width / d[k].width, thumb.height / d[k].height)
+          const w = d[k].width * scale,
+            h = d[k].height * scale
+          thumb
+            .getContext('2d')
+            .drawImage(d[k], (thumb.width - w) / 2, (thumb.height - h) / 2, w, h)
+          thumb.dataset.ready = 1
+        }
+        zone.ondragover = (e) => {
+          e.preventDefault()
+          zone.classList.add('over')
+        }
+        zone.ondragleave = () => zone.classList.remove('over')
+        zone.ondrop = (e) => {
+          e.preventDefault()
+          zone.classList.remove('over')
+          load(e.dataTransfer.files[0])
+        }
+        input.onchange = () => load(input.files[0])
+        async function load(file) {
+          input.value = ''
           if (!file) return
           if (
             !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
@@ -269,6 +293,8 @@ export const compare = {
           +(((e.clientX - rect.left) * 100) / rect.width).toFixed(1),
           +(((e.clientY - rect.top) * 100) / rect.height).toFixed(1),
         ])
+        // Resolve the point before changing the canvas size to show the editor.
+        $('.focus-output .view-mode')?.click()
         rerender()
         $(`[data-k="${d.rows.length - 1}.0"]`)?.focus()
       }

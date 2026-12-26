@@ -1,5 +1,6 @@
+import { palette } from './work-controls.js?v=7'
 import { esc } from './sim-ui.js'
-import { compare } from './comparison.js'
+import { compare } from './comparison.js?v=7'
 const parseColor = (raw) => {
   let value = raw.trim().replace(/^#/, '')
   if (!/^([a-f0-9]{3}|[a-f0-9]{6})$/i.test(value)) return null
@@ -53,7 +54,7 @@ const contrast = {
     )
     const target = [4.5, 3, 7, 4.5]
     const swatch = (k, label, rgb) =>
-      `<div class="swatch">${f(k, label)}<input type="color" data-hex="${k}" value="${rgb ? hex(rgb) : '#000000'}" aria-label="${label} · ${t('取色', 'Choose')}"></div>`
+      `<div class="swatch">${f(k, label)}<button class="ink-swatch" type="button" data-hex="${k}" aria-haspopup="dialog" aria-label="${label} · ${t('取色', 'Choose')}"></button></div>`
     const edit =
       grid(swatch('fg', t('文字色', 'Text'), fg), swatch('bg', t('背景色', 'Background'), bg)) +
       button('swap', t('交换前景与背景', 'Swap colors')) +
@@ -69,13 +70,18 @@ const contrast = {
       for (const k of ['fg', 'bg']) {
         const input = $(`[data-hex="${k}"]`)
         const rgb = parseColor(d[k])
-        if (rgb) input.value = hex(rgb)
-        input.onchange = () => {
-          d[k] = input.value
-          const node = $(`[data-k="${k}"]`)
-          node.value = d[k]
-          node.dispatchEvent(new Event('input', { bubbles: true }))
-        }
+        input.style.setProperty('--shade', rgb ? hex(rgb) : 'transparent')
+        input.onclick = () =>
+          palette(
+            t,
+            input.getAttribute('aria-label'),
+            $(`[data-k="${k}"]`),
+            rgb || [0, 0, 0],
+            k === 'fg' ? bg : fg,
+            ratio,
+            hex,
+            parseColor,
+          )
       }
     }
     const actions = {
@@ -129,7 +135,10 @@ const contrast = {
           : '') +
       rows
         .slice(1)
-        .map((row) => `<div class="srow"><b>${row[0]}</b><span>${row[1]} · ${row[2]}</span></div>`)
+        .map(
+          (row, i) =>
+            `<div class="test-row"><b>${row[0]}</b><span>${row[1]}</span><span class="verdict ${r >= target[i] ? 'ok' : 'fail'}">${row[2]}</span></div>`,
+        )
         .join('') +
       hint(
         t(

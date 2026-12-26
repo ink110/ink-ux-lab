@@ -114,7 +114,7 @@ const events = {
         ]
       : [events.add()],
   }),
-  view: ({ t, d, list, field: f, grid, stat, callout, block, hint }) => {
+  view: ({ t, d, list, field: f, grid, stat, callout, hint }) => {
     const labels = t(
       ['事件标识', '类型', '触发条件', '必要属性', '去重规则'],
       ['Event key', 'Type', 'Trigger', 'Properties', 'Deduplication'],
@@ -154,10 +154,8 @@ const events = {
         const row = [key, types[k], when, params, once, errors.join(' · ')]
         rows.push(row)
         return (
-          block(
-            i + 1 + ' · ' + types[k] + ' / ' + (key || '—'),
-            [when, params, once].filter(Boolean).join('\n'),
-          ) + (errors.length ? callout(row[5], true) : '')
+          `<section><h4>${i + 1} · ${types[k]} <code>${esc(key || '—')}</code></h4>${[when, params, once].map((v, n) => `<div class="event-row"><span>${labels[n + 2]}</span><div>${esc(v || '—')}</div></div>`).join('')}</section>` +
+          (errors.length ? callout(row[5], true) : '')
         )
       })
       .join('')

@@ -1,11 +1,12 @@
+import { icon } from './art.js?v=4'
 // Progress is explicitly downloaded. No drafts are stored on the shared Pages origin.
 export function progressFile(main, id, t, toast, read, apply) {
   const language = t('zh', 'en')
   const el = document.createElement('details')
   el.className = 'file-actions'
-  el.innerHTML = `<summary>${t('保存 / 打开进度', 'Save / open progress')}</summary>
+  el.innerHTML = `<summary>${icon('download', 16)}${t('保存 / 打开进度', 'Save / open progress')}${icon('down', 15)}</summary>
  <p class="hint">${t('下载一份本地进度文件，下次回到本工具打开即可继续。包含填写的文字和数据，不含图片或正在运行的计时器。', 'Download a progress file and reopen it in this tool. Includes text and data, excluding images and active timers.')}</p>
- <div class="row"><button class="sbtn" data-save>${t('保存进度文件', 'Save progress')}</button><label class="sbtn">${t('打开进度文件', 'Open progress')}<input type="file" accept=".json,application/json"></label><button class="textbtn" data-back hidden>${t('撤销打开', 'Undo import')}</button></div>`
+ <div class="row"><button class="sbtn" data-save>${icon('download', 16)}${t('保存进度文件', 'Save progress')}</button><label class="sbtn">${icon('out', 16)}${t('打开进度文件', 'Open progress')}<input type="file" accept=".json,application/json"></label><button class="textbtn" data-back hidden>${t('撤销打开', 'Undo import')}</button></div>`
   main.querySelector('.writer').insertBefore(el, main.querySelector('.writer').children[2])
   const input = el.querySelector('input')
   const undo = el.querySelector('[data-back]')
@@ -18,6 +19,7 @@ export function progressFile(main, id, t, toast, read, apply) {
     a.download = 'ink-' + id + '-' + language + '-draft.json'
     a.href = URL.createObjectURL(new Blob([file], { type: 'application/json' }))
     a.click()
+    toast(t('已生成本地进度文件', 'Progress file ready'))
     setTimeout(() => URL.revokeObjectURL(a.href), 15000)
   }
   input.onchange = async () => {
@@ -54,6 +56,7 @@ export function progressFile(main, id, t, toast, read, apply) {
   }
   undo.onclick = () => {
     previous?.()
+    toast(t('已恢复之前的内容', 'Previous work restored'))
     previous = null
     undo.hidden = true
   }
