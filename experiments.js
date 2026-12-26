@@ -1,22 +1,10 @@
-import { icon } from './art.js'
+import { icon } from './art.js?v=2'
 
-const esc = (s) =>
-  String(s)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-const btn = (id, label, cl = '', attrs = '') =>
-  `<button class="sbtn ${cl}" type="button" data-do="${id}" ${attrs}>${label}</button>`
-const info = (body, c = '') => `<div class="receipt ${c}" role="status">${body}</div>`
-const row = (...parts) => `<div class="srow">${parts.join('')}</div>`
-const heading = (s) => `<h3>${s}</h3>`
-const table = (head, rows) =>
-  `<table><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((d) => `<td>${d}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+import { esc, btn, info, row, heading, table, fn } from './sim-ui.js'
+import { scenarios } from './scenarios.js'
+import { labs } from './content.js?v=2'
 const ord = (i) => `#IN-${1852 + i}`
 const amount = (i) => `¥${[256, 896, 258, 120, 859, 650, 480, 620, 760, 228, 121, 699][i]}`
-const fn = (draw, click, extra = {}) => ({ draw, click, ...extra })
-
 function selection(t, c, o) {
   let tagged = new Set(),
     page = 0,
@@ -438,13 +426,9 @@ function undo(t, c, o) {
 }
 
 export function simulator(el, id, context, option, t, draft) {
-  const state = [selection, forms, surfaces, filters, batch, undo][id](
-    t,
-    context,
-    option,
-    () => draw(),
-    draft,
-  )
+  const state = { selection, forms, surfaces, filters, import: batch, undo, ...scenarios }[
+    labs[id].id
+  ](t, context, option, () => draw(), draft)
   function draw(key) {
     const focusKey = el.contains(document.activeElement) ? document.activeElement.dataset.do : null
     el.innerHTML = state.draw()
@@ -459,7 +443,8 @@ export function simulator(el, id, context, option, t, draft) {
     draw(key)
   }
   el.oninput = (e) => {
-    if (e.target.dataset.field) state.input?.(e.target.dataset.field, e.target.value, el)
+    if (e.target.dataset.field)
+      state.input?.(e.target.dataset.field, e.target.value, el, state.draw)
   }
   draw()
   return {

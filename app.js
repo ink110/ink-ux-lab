@@ -1,6 +1,22 @@
-import { labs, groups } from './content.js'
-import { icon, colors, poster, stack } from './art.js'
-import { simulator } from './experiments.js'
+import { showWork } from './work.js'
+import { workCopy, guides } from './work-content.js'
+const tracks = [
+  ['B 端 · 基础操作', 'B2B · Basics'],
+  ['B 端 · 业务协作', 'B2B · Workflow'],
+  ['C 端 · 发现阅读', 'Consumer · Discovery'],
+  ['C 端 · 交易服务', 'Consumer · Services'],
+]
+const audiences = [
+  ['全部', 'All'],
+  ['B 端设计', 'B2B'],
+  ['C 端设计', 'Consumer'],
+]
+const side = (i) => (i < 12 ? 1 : 2)
+let audience = 0,
+  mapIndex = 0
+import { labs, groups } from './content.js?v=2'
+import { icon, colors, poster, stack } from './art.js?v=2'
+import { simulator } from './experiments.js?v=2'
 
 const $ = (s) => document.querySelector(s)
 const main = $('main'),
@@ -71,7 +87,8 @@ async function copy(text) {
 }
 function header(page) {
   const nav = [
-    ['home', '实验室', 'Labs'],
+    ['home', '专业知识', 'Labs'],
+    ['work', '工作实战', 'Workshops'],
     ['map', '知识地图', 'Knowledge map'],
     ['checklist', '评审清单', 'Checklist'],
   ]
@@ -87,8 +104,8 @@ function home() {
   main.innerHTML = `<section class="hero"><div class="wrap">
  <div class="intro"><div class="eyebrow"><i></i> INTERACTIVE UX LAB</div>
  <h1>${t('设计决策<span>实验室</span>', 'UX Decision <span>Lab</span>')}</h1>
- <p>${t('亲手体验不同的交互方案，理解设计背后的取舍。<br>把每一次实验，变成下一次评审的依据。', 'Compare interfaces, explore trade-offs and bring what you learn to your next design review.')}</p>
- <div class="row"><a class="btn blue" href="#lab/selection">${t('开始实验', 'Start a lab')} ${icon('arrow', 19)}</a><a class="btn" href="#map">${icon('map')}${t('探索知识地图', 'Knowledge map')}</a></div></div>
+ <p>${t('用 24 个交互实验，理解 B 端与 C 端的设计取舍。<br>从竞品分析到晋升答辩，练习 7 个工作场景。', 'Explore 24 enterprise and consumer UX experiments and 7 workshops, from analysis to presentations.')}</p>
+ <div class="row"><a class="btn blue" href="#lab/parts">${t('开始实验', 'Start a lab')} ${icon('arrow', 19)}</a><a class="btn" href="#work">${icon('layers')}${t('工作实战', 'Workshops')}</a></div></div>
  <button class="blueprint" data-act="stack" aria-pressed="false" aria-label="${t('展开或收合图层', 'Explode or collapse layers')}">${stack(en)}<span class="layer-btn">${icon('layers', 16)}<span>${t('收合图层', 'Collapse')}</span></span></button>
  </div></section><section class="wrap library" id="library"></section>`
   library()
@@ -96,35 +113,43 @@ function home() {
 function library() {
   let items = labs
     .map((l, i) =>
-      filter === 0 || filter === l.group || (filter === 4 && stars.includes(i))
+      (audience === 0 || audience === side(i)) &&
+      (filter === 0 || filter === l.group || (filter === 4 && stars.includes(i)))
         ? `
  <article class="labcard" style="--bg:${colors[i][0]};--color:${colors[i][1]}"><a href="#lab/${l.id}"><div class="poster"><small>EXP. ${num(i)}</small>${poster(i)}</div>
- <div class="summary"><h3>${t(l.title)}${icon('out', 19)}</h3><p>${t(l.desc)}</p><div class="metadata">${t(groups[l.group])}<span>${icon('time', 14)}${i === 2 ? '3' : '2'} min</span></div></div></a>${fave(i)}</article>`
+ <div class="summary"><h3>${t(l.title)}${icon('out', 19)}</h3><p>${t(l.desc)}</p><div class="metadata">${t(audiences[side(i)])} <span>${t(groups[l.group])}</span><span>${icon('time', 14)}${i === 2 ? '3' : '2'} min</span></div></div></a>${fave(i)}</article>`
         : '',
     )
     .join('')
   $('#library').innerHTML =
-    `<div class="section-head"><h2>${t('交互实验', 'Experiments')} <sup>06</sup></h2><div class="filters">${tabs(groups, filter, 'filter')}<button data-act="filter" data-i="4" aria-pressed="${filter === 4}">${icon('book', 15)}${t('收藏', 'Saved')}${stars.length ? ' ' + stars.length : ''}</button></div></div>
- <div class="cards">${items || `<div class="empty">${icon('book', 32)}<h3>${t('还没有收藏实验', 'No saved experiments yet')}</h3><p>${t('点击实验封面右上角的书签，在这台设备上保存。', 'Use the bookmark on a lab cover to save it on this device.')}</p><button class="btn" data-act="filter" data-i="0">${t('浏览全部', 'View all')}</button></div>`}</div>`
+    `<div class="section-head"><h2>${t('交互实验', 'Experiments')} <sup>${labs.filter((l, i) => (!audience || audience === side(i)) && (!filter || filter === l.group || (filter === 4 && stars.includes(i)))).length}</sup></h2><div class="filters">${tabs(audiences, audience, 'audience')}<select class="category" id="category" aria-label="${t('主题筛选', 'Topic filter')}">${groups.map((g, n) => '<option value="' + n + '" ' + (filter === n ? 'selected' : '') + '>' + (n ? t(g) : t('全部主题', 'All topics')) + '</option>').join('')}</select><button data-act="saved" aria-pressed="${filter === 4}">${icon('book', 15)}${t('收藏', 'Saved')}${stars.length ? ' ' + stars.length : ''}</button></div></div>
+ <div class="cards">${items || `<div class="empty">${icon('book', 32)}<h3>${t('这里还没有收藏的实验', 'No saved experiments here')}</h3><p>${t('点击实验封面右上角的书签，在这台设备上保存。', 'Use the bookmark on a lab cover to save it on this device.')}</p><button class="btn" data-act="audience" data-i="0">${t('浏览全部', 'View all')}</button></div>`}</div>`
+  $('#category').onchange = (e) => {
+    filter = +e.target.value
+    library()
+    $('#category').focus({ preventScroll: true })
+  }
 }
 const pageTitle = (label, title, desc) =>
   `<div class="pagehead"><div class="eyebrow"><i></i>${label}</div><h1>${title}</h1><p>${desc}</p></div>`
 const knowledge = (i, j) =>
   `<button class="concept" data-act="card" data-i="${i}" data-j="${j}"><span class="mark" style="background:${colors[i][1]}"></span>${t(labs[i].cards[j][0])} ${icon('out', 15)}</button>`
 function map() {
+  const section = labs.slice(mapIndex * 6, mapIndex * 6 + 6)
+
   main.innerHTML = `<section class="wrap page">
- ${pageTitle('KNOWLEDGE MAP', t('知识地图', 'Knowledge map'), t('从 6 个实验出发，探索 12 个设计概念。点击分支查看知识卡。', 'Explore twelve design concepts across six labs. Open a branch to read its card.'))}
- <div class="mapbox"><div class="zoom">${iname('minus', 'zoom', '−', 'data-i="-1"')}<button data-act="zoom" data-i="0">100%</button>${iname('plus', 'zoom', '+', 'data-i="1"')}</div>
+ ${pageTitle('KNOWLEDGE MAP', t('知识地图', 'Knowledge map'), t('从 24 个实验出发，探索 48 个设计概念。切换主题，点击分支查看知识卡。', 'Explore 48 concepts across 24 labs. Choose a theme and open a branch.'))}
+ <div class="tracks">${tabs(tracks, mapIndex, 'track')}</div><div class="mapbox"><div class="zoom">${iname('minus', 'zoom', '−', 'data-i="-1"')}<button data-act="zoom" data-i="0">100%</button>${iname('plus', 'zoom', '+', 'data-i="1"')}</div>
  <div class="scrollmap"><div class="tree">
- <svg class="branches" viewBox="0 0 1080 540" aria-hidden="true">${labs
+ <svg class="branches" viewBox="0 0 1080 540" aria-hidden="true">${section
    .map((l, i) => {
      let x = i < 3 ? 320 : 760,
        y = 100 + (i % 3) * 170
-     return `<path d="M540 270 C${x} 270 540 ${y} ${x} ${y}" stroke="${colors[i][1]}" fill="none" stroke-width="2"/>`
+     return `<path d="M540 270 C${x} 270 540 ${y} ${x} ${y}" stroke="${colors[i + mapIndex * 6][1]}" fill="none" stroke-width="2"/>`
    })
    .join('')}</svg>
- <div class="root"><img alt="" src="./assets/mark.svg" width="36">Ink UX Lab</div>
- ${labs.map((l, i) => `<div class="branch b${i}" style="--c:${colors[i][1]};--bg:${colors[i][0]};--y:${100 + (i % 3) * 170}px"><a href="#lab/${l.id}"><small>${num(i)}</small>${t(l.title)}</a><div>${knowledge(i, 0)}${knowledge(i, 1)}</div></div>`).join('')}</div></div></div></section>`
+ <div class="root"><img alt="" src="./assets/mark.svg" width="36">${t(tracks[mapIndex])}</div>
+ ${section.map((l, i) => `<div class="branch b${i}" style="--c:${colors[i + mapIndex * 6][1]};--bg:${colors[i + mapIndex * 6][0]};--y:${100 + (i % 3) * 170}px"><a href="#lab/${l.id}"><small>${num(i + mapIndex * 6)}</small>${t(l.title)}</a><div>${knowledge(i + mapIndex * 6, 0)}${knowledge(i + mapIndex * 6, 1)}</div></div>`).join('')}</div></div></div></section>`
   scale()
 }
 function scale() {
@@ -132,11 +157,20 @@ function scale() {
   if (!el) return
   const section = $('.scrollmap')
   const width = section.clientWidth
-  el.style.zoom = width < 770 ? '1' : String(Math.min(1.12, width / 1080) * zoom)
+  el.style.zoom = window.innerWidth <= 865 ? '1' : String(Math.min(1.12, width / 1080) * zoom)
   $('.zoom button:nth-child(2)').textContent = Math.round(zoom * 100) + '%'
 }
 const tasks = (i) => [...labs[i].cards.map((x) => t(x[2])), t(labs[i].check)]
-const range = () => labs.map((_, i) => i).filter((i) => scope === -1 || i === scope)
+const range = () =>
+  labs
+    .map((_, i) => i)
+    .filter(
+      (i) =>
+        scope === -1 ||
+        i === scope ||
+        (scope === -2 && side(i) === 1) ||
+        (scope === -3 && side(i) === 2),
+    )
 function markdown(list, ai = false) {
   const body = list
     .map(
@@ -161,7 +195,7 @@ https://ink110.github.io/ink-ux-lab/${en ? '?lang=en' : ''}#lab/${labs[i].id}`,
 function checklist() {
   const ids = range()
   main.innerHTML = `<section class="wrap page narrow">${pageTitle('REVIEW CHECKLIST', t('设计评审清单', 'Review checklist'), t('逐项核对你的设计，进度保存在当前浏览器。可复制或下载 Markdown 文件。', 'Check your work. Progress stays in this browser. Copy or download your list as Markdown.'))}
- <div class="actions"><select aria-label="${t('选择实验', 'Select lab')}" id="scope"><option value="-1">${t('全部实验', 'All labs')}</option>${labs.map((l, i) => `<option value="${i}" ${scope === i ? 'selected' : ''}>${num(i)} · ${t(l.title)}</option>`).join('')}</select>
+ <div class="actions"><select aria-label="${t('选择实验', 'Select lab')}" id="scope"><option value="-1">${t('全部实验', 'All labs')}</option><option value="-2" ${scope === -2 ? 'selected' : ''}>${t(audiences[1])}</option><option value="-3" ${scope === -3 ? 'selected' : ''}>${t(audiences[2])}</option>${labs.map((l, i) => `<option value="${i}" ${scope === i ? 'selected' : ''}>${num(i)} · ${t(l.title)}</option>`).join('')}</select>
  <button class="btn" data-act="clear">${icon('reset', 16)}${t('重置', 'Reset')}</button><button class="btn" data-act="download">${t('下载 .md', 'Save .md')}</button><button class="btn blue" data-act="copy">${icon('copy', 16)}${t('复制清单', 'Copy list')}</button></div>
  <div id="progress"></div>
  ${ids
@@ -199,15 +233,18 @@ function progress() {
 }
 function lab(i) {
   const l = labs[i],
-    next = labs[(i + 1) % labs.length]
+    next = labs[(i + 1) % labs.length],
+    practical = workCopy.find((w) => guides[w[0]].lab === l.id)
   main.innerHTML = `<section class="wrap page detail">
  <div class="section-head trail"><a href="#library">${icon('back')}${t('全部实验', 'All labs')}</a><div>${fave(i)}${iname('link', 'share', t('复制当前条件与方案链接', 'Copy link to this scenario and option'))}</div></div>
- <div class="lab-title">${pageTitle('EXP. ' + num(i) + '  /  ' + t(groups[l.group]), t(l.title), t(l.task))}<div class="lab-stamp" style="--bg:${colors[i][0]}">${poster(i)}</div></div>
+ <div class="lab-title">${pageTitle('EXP. ' + num(i) + '  /  ' + t(audiences[side(i)]) + '  /  ' + t(groups[l.group]), t(l.title), t(l.task))}<div class="lab-stamp" style="--bg:${colors[i][0]}">${poster(i)}</div></div>
  <div class="workbench"><div class="panel stage"><div id="controls"></div>
  <div class="sandbox"><div class="shell"><div class="shelltop"><b></b><b></b><b></b><small>${t('模拟环境', 'SANDBOX')}</small><button data-act="reset">${icon('reset', 14)}${t('重试', 'Reset')}</button></div><div id="sim"></div></div></div></div>
  <aside class="panel notes"><div class="label">${t('业务条件', 'Business context')}</div><div class="scenarios">${tabs(l.situations, conditions, 'condition')}</div>
  <div id="reason"></div><div class="label">${t('相关知识卡', 'Related concepts')}</div><div class="row">${knowledge(i, 0)}${knowledge(i, 1)}</div></aside></div>
  <div class="review panel"><div><h3>${t('如何验证', 'How to validate')}</h3><p>${t(l.metric)}</p></div><div class="row"><button class="btn" data-act="ai">${icon('copy', 16)}${t('复制 AI 评审指令', 'Copy AI prompt')}</button><a class="btn blue" href="#checklist/${l.id}">${t('查看评审清单', 'Review checklist')}${icon('arrow')}</a></div></div>
+ ${l.source ? `<div class="reading"><div class="label">${t('案例线索', 'Case notes')} · ${t(l.source)}</div><p>${t(l.story)}</p><a class="textbtn" href="#lab/${l.related}">${t('关联实验', 'Related')} · ${t(labs.find((x) => x.id === l.related).title)} ${icon('arrow', 15)}</a></div>` : ''}
+ ${practical ? `<a class="textbtn" href="#work/${practical[0]}">${t('工作实战', 'Workshop')} · ${t(practical[3], practical[4])} ${icon('arrow', 15)}</a>` : ''}
  <a class="next" href="#lab/${next.id}">${t('下一个实验', 'Next lab')} · ${t(next.title)} ${icon('arrow')}</a></section>`
   simulate()
 }
@@ -233,7 +270,7 @@ function card(i, j) {
     c = l.cards[j]
   openDialog(
     t(c[0]),
-    `<p>${t(c[1])}</p><div class="note"><div class="label">${t('评审时问一问', 'Ask during review')}</div>${t(c[2])}</div><p>${t('延伸阅读', 'Further reading')} · <a class="textbtn" target="_blank" rel="noopener" href="${l.ref[1]}">${l.ref[0]} ↗</a></p><a class="btn blue" href="#lab/${l.id}">${t(l.title)}${icon('arrow')}</a>`,
+    `<p>${t(c[1])}</p><div class="note"><div class="label">${t('评审时问一问', 'Ask during review')}</div>${t(c[2])}</div>${l.source ? `<p>${t('案例线索', 'Case notes')} · ${t(l.source)}</p>` : `<p>${t('延伸阅读', 'Further reading')} · <a class="textbtn" target="_blank" rel="noopener" href="${l.ref[1]}">${l.ref[0]} ↗</a></p>`}<a class="btn blue" href="#lab/${l.id}">${t(l.title)}${icon('arrow')}</a>`,
   )
 }
 function skill() {
@@ -246,27 +283,50 @@ function skill() {
 }
 function search() {
   openDialog(
-    t('搜索实验与知识卡', 'Search labs and concepts'),
-    `<input autofocus type="search" id="query" placeholder="${t('输入关键词，如表单、撤销、导入', 'Forms, undo, import…')}" aria-label="${t('搜索', 'Search')}"><div id="results"></div>`,
+    t('搜索实验、知识卡与工作实战', 'Search labs, concepts and workshops'),
+    `<input autofocus type="search" id="query" placeholder="${t('搜索实验、概念和工作实战', 'Search labs, concepts and workshops')}" aria-label="${t('搜索', 'Search')}"><div id="results"></div>`,
   )
   const q = $('#query')
   q.focus()
   q.oninput = () => {
     const term = q.value.trim().toLowerCase()
     $('#results').innerHTML =
-      labs
-        .map(
-          (l, i) =>
-            ([l.title, l.desc, l.task, ...l.options].flat().join(' ').toLowerCase().includes(term)
-              ? `<a href="#lab/${l.id}"><small>EXP. ${num(i)}</small>${t(l.title)}</a>`
-              : '') +
-            l.cards
-              .map((c, j) =>
-                c.flat().join(' ').toLowerCase().includes(term) ? knowledge(i, j) : '',
-              )
-              .join(''),
+      workCopy
+        .map((w, i) =>
+          (w.slice(1, 7).join(' ') + (i >= 4 ? ' pptx 幻灯片 汇报 presentation' : ''))
+            .toLowerCase()
+            .includes(term)
+            ? `<a href="#work/${w[0]}"><small>WORK ${num(i)}</small>${t(w[1], w[2])}</a>`
+            : '',
         )
-        .join('') || `<p>${t('没有匹配项，试试其他关键词。', 'No results. Try another term.')}</p>`
+        .join('') +
+        labs
+          .map(
+            (l, i) =>
+              ([
+                l.title,
+                l.desc,
+                l.source,
+                l.story,
+                l.task,
+                audiences[side(i)],
+                ...l.options,
+                ...l.situations,
+              ]
+                .flat()
+                .join(' ')
+                .toLowerCase()
+                .includes(term)
+                ? `<a href="#lab/${l.id}"><small>EXP. ${num(i)}</small>${t(l.title)}</a>`
+                : '') +
+              l.cards
+                .map((c, j) =>
+                  c.flat().join(' ').toLowerCase().includes(term) ? knowledge(i, j) : '',
+                )
+                .join(''),
+          )
+          .join('') ||
+      `<p>${t('没有匹配项，试试其他关键词。', 'No results. Try another term.')}</p>`
   }
   q.oninput()
   q.onkeydown = (e) => {
@@ -276,6 +336,7 @@ function search() {
 function render(keep = false) {
   stop?.()
   modal.close()
+  main.onclick = main.oninput = null
   sim = null
   stop = null
   const [page, id, scenario, variant] = location.hash.slice(1).split('/')
@@ -289,7 +350,7 @@ function render(keep = false) {
         : page === 'checklist'
           ? t('评审清单', 'Checklist')
           : t('设计决策实验室', 'UX Decision Lab')) + ' · Ink UX Lab'
-  header(['map', 'checklist'].includes(page) ? page : 'home')
+  header(['work', 'map', 'checklist'].includes(page) ? page : 'home')
   if (active >= 0) {
     if (!keep) {
       const labData = labs[active]
@@ -300,14 +361,27 @@ function render(keep = false) {
       draft = {}
     }
     lab(active)
+  } else if (page === 'work') {
+    const w = workCopy.find((x) => x[0] === id)
+    document.title = (w ? t(w[1], w[2]) : t('工作实战', 'Workshops')) + ' · Ink UX Lab'
+    showWork(main, id, t, copy, toast)
   } else if (page === 'map') {
+    const idx = Number(id)
+    if (!keep) mapIndex = Number.isInteger(idx) && idx >= 0 && idx < 4 ? idx : 0
     zoom = 1
     map()
   } else if (page === 'checklist') {
     if (!keep) scope = labs.findIndex((l) => l.id === id)
     checklist()
   } else {
-    if (page === 'library' && !keep) filter = 0
+    if (page === 'home' && !keep) {
+      filter = 0
+      audience = 0
+    }
+    if (page === 'library' && ['b2b', 'consumer', 'all'].includes(id) && !keep) {
+      audience = ['all', 'b2b', 'consumer'].indexOf(id)
+      filter = 0
+    }
     home()
   }
   if (!keep) {
@@ -373,8 +447,22 @@ document.addEventListener('click', (e) => {
         : t('收合图层', 'Collapse')
       break
     }
-    case 'filter':
-      filter = i
+    case 'track':
+      mapIndex = i
+      zoom = 1
+      history.replaceState(null, '', '#map/' + i)
+      map()
+      $('.tracks [aria-pressed=true]').focus({ preventScroll: true })
+      break
+    case 'saved':
+      filter = filter === 4 ? 0 : 4
+      library()
+      $('[data-act=saved]').focus({ preventScroll: true })
+      break
+    case 'audience':
+      audience = i
+      filter = 0
+      history.replaceState(null, '', '#library/' + ['all', 'b2b', 'consumer'][i])
       library()
       $('.filters [aria-pressed=true]').focus({ preventScroll: true })
       break
@@ -426,7 +514,7 @@ document.addEventListener('click', (e) => {
       const file = new Blob([markdown(range()) + '\n'], { type: 'text/markdown;charset=utf-8' })
       const a = document.createElement('a')
       a.href = URL.createObjectURL(file)
-      a.download = `ink-review-${labs[scope]?.id || 'all'}-${en ? 'en' : 'zh'}.md`
+      a.download = `ink-review-${labs[scope]?.id || (scope === -2 ? 'b2b' : scope === -3 ? 'consumer' : 'all')}-${en ? 'en' : 'zh'}.md`
       document.body.append(a)
       a.click()
       a.remove()

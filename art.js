@@ -112,6 +112,11 @@ export const colors = [
   ['#fff2c7', '#eda410', '#ffda71'],
   ['#ffe3eb', '#f13f72', '#ffb0c7'],
 ]
+colors.push(
+  ...[0, 3, 2, 5, 1, 4, 2, 0, 1, 3, 5, 4, 0, 2, 3, 1, 4, 5, 0, 1, 2, 3, 5, 0, 2].map(
+    (n) => colors[n],
+  ),
+)
 export function poster(i) {
   const [bg, c, m] = colors[i]
   const panel = (x, y, w, h, a = 0, content = '', col = white) =>
@@ -120,6 +125,23 @@ export function poster(i) {
     `<g transform="translate(${x} ${y}) scale(${n})">${rect(0, 0, 18, 18, c, 4)}${line('M4 9l3 3 7-7', white, 2.5, 'stroke-linecap="round" stroke-linejoin="round"')}</g>`
   const cursor = (x, y) =>
     `<g transform="translate(${x} ${y}) rotate(-10)"><path d="M0 0 29 21l-14 1-8 12Z" stroke="white" stroke-width="3" fill="#151933" stroke-linejoin="round"/></g>`
+  const label = (s, x, y, size, fill) =>
+    '<text font-family="Arial,sans-serif" font-weight="700" x="' +
+    x +
+    '" y="' +
+    y +
+    '" font-size="' +
+    size +
+    '" fill="' +
+    fill +
+    '">' +
+    s +
+    '</text>'
+  const bars = (n) => seq(n, (k) => rect(12, 14 + 24 * k, 65 - k * 11, 12, k ? m : c))
+  const lens = (x, y, r) =>
+    line('M' + x + ' ' + y + 'l' + (r + 15) + ' ' + (r + 15), c, 11) +
+    dot(x, y, r, c) +
+    dot(x, y, r - 7, white)
   const ill = [
     () =>
       panel(135, 36, 153, 101, 9, '', m) +
@@ -216,6 +238,278 @@ export function poster(i) {
           rect(21, 76, 50, 19, bg) +
           rect(78, 76, 56, 19, c),
       ) + cursor(225, 123),
+    // Parts counter, delegated approvals, missing values, access, quotas, exports
+    () =>
+      panel(
+        103,
+        42,
+        164,
+        100,
+        -6,
+        rect(13, 13, 137, 19, bg) + seq(3, (j) => rect(14, 42 + 17 * j, 65, 8, m)),
+      ) +
+      lens(232, 94, 33) +
+      line('M211 94h42M232 73v42', c, 5),
+    () =>
+      line('M113 122H190V62H270', m, 9) +
+      panel(88, 95, 53, 53, -9, check(11, 11, 1.7)) +
+      panel(164, 64, 53, 53, 6, dot(26, 26, 15, m)) +
+      panel(242, 34, 53, 53, 8, check(11, 11, 1.7)),
+    () =>
+      panel(
+        104,
+        36,
+        174,
+        112,
+        -4,
+        seq(4, (j) => line(`M16 ${22 + 22 * j}h142`, bg, 2)) +
+          line('M15 79 48 32M120 50l35-28', c, 5) +
+          line('M48 32 86 78 120 50', m, 4, 'stroke-dasharray="6 5"') +
+          dot(86, 78, 8, c) +
+          dot(86, 78, 4, white),
+      ),
+    () =>
+      panel(
+        108,
+        39,
+        142,
+        106,
+        -9,
+        dot(43, 40, 18, m) +
+          rect(14, 62, 58, 27, m, 14) +
+          rect(79, 22, 45, 8, bg) +
+          rect(79, 40, 30, 8, bg),
+      ) +
+      line('M222 92V75a21 21 0 0 1 42 0v17', c, 10) +
+      panel(209, 86, 68, 56, 0, dot(34, 23, 8, white) + rect(31, 23, 6, 17, white), c),
+    () =>
+      panel(
+        111,
+        37,
+        157,
+        110,
+        -4,
+        seq(
+          3,
+          (j) => rect(14, 14 + j * 31, 70, 22, bg) + rect(91, 14 + j * 31, 51, 22, j === 1 ? c : m),
+        ),
+      ) + cursor(230, 88),
+    () =>
+      panel(
+        128,
+        33,
+        114,
+        118,
+        9,
+        seq(4, (j) => rect(14, 18 + j * 20, 85, 10, bg)),
+      ) +
+      panel(103, 94, 153, 37, -4, rect(12, 13, 127, 11, bg) + rect(12, 13, 77, 11, c)) +
+      dot(247, 66, 23, c) +
+      line('M247 52v26m-10-10 10 10 10-10', white, 4),
+    // Wayfinding, search, type, notifications, content, and an empty collection
+    () =>
+      panel(
+        101,
+        40,
+        177,
+        105,
+        -6,
+        line('M48 0 65 105M135 0 108 105M0 62 177 40', m, 12) +
+          line('M25 37 60 34 70 78 140 69', c, 4, 'stroke-dasharray="6 4"'),
+      ) +
+      `<path d="M224 103Q171 41 222 33Q273 34 224 103" fill="${c}"/>` +
+      dot(223, 56, 10, white),
+    () =>
+      panel(
+        108,
+        68,
+        163,
+        79,
+        6,
+        seq(3, (j) => rect(14, 15 + 18 * j, 99 - j * 14, 9, m)),
+      ) +
+      panel(88, 41, 180, 41, -3, rect(16, 15, 99, 10, m)) +
+      lens(239, 68, 29),
+    () =>
+      panel(
+        105,
+        39,
+        169,
+        108,
+        -6,
+        label('Aa', 18, 73, 62, c) +
+          rect(115, 18, 35, 7, m) +
+          rect(115, 35, 23, 7, m) +
+          rect(18, 87, 133, 6, bg),
+      ) +
+      dot(260, 111, 23, c) +
+      line('M249 111h22m-11-11v22', white, 4),
+    () =>
+      seq(3, (j) =>
+        panel(
+          117 - j * 10,
+          43 + 30 * j,
+          147,
+          41,
+          6 - j * 3,
+          dot(21, 21, 10, m) + rect(40, 16, 81, 9, bg),
+        ),
+      ) +
+      dot(263, 50, 23, c) +
+      label('6', 256, 59, 25, white),
+    () =>
+      panel(
+        115,
+        31,
+        151,
+        124,
+        5,
+        seq(
+          3,
+          (j) =>
+            rect(13, 13 + 35 * j, 39, 29, j == 1 ? c : m) +
+            rect(62, 16 + 35 * j, 72, 8, j == 1 ? c : m) +
+            rect(62, 28 + 35 * j, 52, 7, bg),
+        ),
+      ) + cursor(214, 98),
+    () =>
+      panel(129, 28, 107, 119, -8, line('M38 28h31v50L54 65 38 78Z', m, 6)) +
+      dot(244, 110, 28, c) +
+      line('M230 110h28m-14-14v28', white, 5),
+    // Stays, input, network, sale, benefits, appointments
+    () =>
+      panel(
+        100,
+        47,
+        176,
+        92,
+        -6,
+        line('M118 4v84', m, 3, 'stroke-dasharray="5 5"') +
+          label('¥', 22, 67, 58, c) +
+          rect(129, 22, 34, 10, m) +
+          rect(129, 41, 29, 10, m),
+      ) + check(216, 93, 2.3),
+    () =>
+      panel(
+        105,
+        36,
+        170,
+        113,
+        -5,
+        seq(12, (j) =>
+          rect(12 + (j % 4) * 38, 13 + Math.floor(j / 4) * 31, 31, 24, j === 6 ? c : bg),
+        ) + label('A', 97, 62, 16, white),
+      ) + cursor(213, 93),
+    () =>
+      panel(
+        107,
+        35,
+        155,
+        110,
+        6,
+        line('M30 44Q77 4 125 44M45 60Q77 34 110 60M60 76Q77 62 95 76', c, 8) + dot(77, 90, 6, c),
+      ) +
+      dot(245, 102, 24, m) +
+      line('M235 92l20 20m0-20-20 20', white, 5),
+    () =>
+      panel(
+        135,
+        29,
+        108,
+        127,
+        -8,
+        rect(16, 15, 77, 14, bg) +
+          dot(54, 72, 38, m) +
+          dot(54, 72, 30, white) +
+          line('M54 48v24l16 12', c, 6),
+      ) + dot(249, 51, 15, c),
+    () =>
+      panel(115, 42, 155, 93, 12, '', m) +
+      panel(
+        105,
+        49,
+        157,
+        94,
+        -9,
+        label('✦', 13, 55, 43, c) + rect(75, 26, 65, 8, m) + rect(15, 69, 119, 9, bg),
+      ) +
+      dot(253, 110, 24, c) +
+      label('¥', 246, 119, 23, white),
+    () =>
+      panel(
+        104,
+        43,
+        166,
+        100,
+        -5,
+        seq(
+          3,
+          (j) =>
+            dot(25, 21 + j * 29, 10, j ? m : c) + rect(47, 16 + j * 29, 83 - j * 10, 9, j ? bg : m),
+        ),
+      ) +
+      dot(250, 65, 25, c) +
+      label('★', 239, 73, 22, white),
+    // Workshops
+    () =>
+      panel(102, 43, 90, 102, -9, bars(3)) +
+      panel(189, 43, 90, 102, 10, bars(2)) +
+      lens(193, 111, 19),
+    () =>
+      panel(
+        113,
+        32,
+        151,
+        120,
+        -4,
+        seq(3, (j) => rect(14 + j * 16, 14 + j * 34, 123 - j * 32, 25, [c, m, bg][j])),
+      ),
+    () =>
+      panel(
+        112,
+        41,
+        153,
+        102,
+        5,
+        seq(6, (j) => dot(35 + (j % 3) * 42, 30 + Math.floor(j / 3) * 40, 15, m)),
+      ) + lens(214, 95, 29),
+    () =>
+      panel(
+        113,
+        41,
+        160,
+        101,
+        -9,
+        rect(14, 15, 64, 71, m) +
+          dot(46, 47, 21, c) +
+          label('Aa', 87, 58, 29, c) +
+          rect(88, 70, 54, 7, bg),
+      ) + cursor(175, 108),
+    () =>
+      panel(
+        112,
+        35,
+        155,
+        112,
+        -6,
+        rect(17, 15, 120, 10, m) +
+          seq(4, (j) => rect(19 + j * 32, 90 - 14 * j, 23, 12 + 14 * j, c)),
+      ) + line('M137 108 235 64 213 60M235 64l-8 23', black, 3),
+    () =>
+      panel(
+        115,
+        37,
+        154,
+        113,
+        5,
+        rect(0, 0, 154, 25, c) +
+          seq(12, (j) => rect(14 + (j % 4) * 33, 37 + Math.floor(j / 4) * 23, 24, 16, m)),
+      ) + check(217, 95, 2.3),
+    () =>
+      panel(110, 94, 49, 49, 0, '', m) +
+      panel(166, 65, 49, 78, 0, '', white) +
+      panel(222, 41, 49, 102, 0, '', c) +
+      line('M117 80 199 34 177 33M199 34l-6 21', c, 5),
   ]
   return `<svg viewBox="0 0 380 184" aria-hidden="true" class="art"><defs><pattern id="dot${i}" width="14" height="14" patternUnits="userSpaceOnUse">${dot(2, 2, 1, c)}</pattern></defs>${rect(0, 0, 380, 184, 'url(#dot' + i + ')', 0, 'opacity=".16"')}
  ${cross(68, 127, c)}${cross(301, 61, c)}<g class="mini">${ill[i]()}</g></svg>`

@@ -26,13 +26,13 @@ def test(page, width):
         page.wait_for_function("() => document.activeElement === document.querySelector('main') || document.activeElement === document.body")
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), path
 
-    expect(find(".labcard")).to_have_count(6)
+    expect(find(".labcard")).to_have_count(24)
     action("stack")
     expect(find(".blueprint")).to_have_attribute("aria-pressed", "true")
-    action("filter", 1)
-    expect(find(".labcard")).to_have_count(2)
+    action("audience", 1)
+    expect(find(".labcard")).to_have_count(12)
     action("star", 0)
-    action("filter", 4)
+    action("saved")
     expect(find(".labcard")).to_have_count(1)
     find(".labcard a").click()
     do("page")
@@ -126,8 +126,17 @@ def test(page, width):
     document = download.path().read_text()
     assert download.suggested_filename == "ink-review-undo-zh.md"
     assert document.count("- [x]") == 1 and document.count("- [ ]") == 2
+    for scope, segment in (("-2", "b2b"), ("-3", "consumer")):
+        find("#scope").select_option(scope)
+        expect(find(".checkgroup input")).to_have_count(36)
+        with page.expect_download() as pending:
+            action("download")
+        doc = pending.value
+        assert doc.suggested_filename == f"ink-review-{segment}-zh.md"
+        assert doc.path().read_text().count("- [x]") == int(segment == "b2b")
+        assert doc.path().read_text().count("- [") == 36
     find("#scope").select_option("-1")
-    expect(find(".checkgroup input")).to_have_count(18)
+    expect(find(".checkgroup input")).to_have_count(72)
     action("copy")
     expect(find("#toast")).to_contain_text("已复制")
     action("clear")
@@ -148,6 +157,11 @@ def test(page, width):
     expect(find(".seg [aria-pressed=true]")).to_have_attribute("data-i", "0")
     action("share")
     assert page.evaluate("navigator.clipboard.readText()").endswith("?lang=zh#lab/import/1/0")
+    go("lab/offline/1/0")
+    find("[data-field=message]").fill("Private draft")
+    action("share")
+    link = page.evaluate("navigator.clipboard.readText()")
+    assert link.endswith("?lang=zh#lab/offline/1/0") and "Private" not in link
     go("lab/import/99/bad")
     expect(find(".seg [aria-pressed=true]")).to_have_attribute("data-i", "0")
     action("lang")
@@ -161,7 +175,7 @@ def test(page, width):
     assert "ink-ux-review" in download.path().read_text()
     action("close")
     go("home")
-    action("filter", 4)
+    action("saved")
     expect(find(".labcard")).to_have_count(1)
     print("OK", width, "six labs, map, saved state, exports, search, language and skill")
 

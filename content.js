@@ -1,3 +1,4 @@
+import { cases } from './cases.js'
 // Each pair is [Chinese, English]. A condition points to the matching option by index.
 export const groups = [
   ['全部', 'All'],
@@ -402,4 +403,5 @@ export const labs = [
       'https://www.nngroup.com/articles/user-control-and-freedom/',
     ],
   },
+  ...cases,
 ]
