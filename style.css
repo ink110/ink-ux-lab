@@ -159,7 +159,7 @@ nav,
   min-height: 44px;
   border-radius: 6px;
 }
-.brand img {
+.brand svg {
   width: auto;
   height: var(--mark-size);
 }

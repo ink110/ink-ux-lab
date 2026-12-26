@@ -22,27 +22,34 @@ body {
 .barline {
   height: 68px;
 }
-/* Close the mascot's eyes once, without moving the lettering. */
+.brand svg {
+  overflow: visible;
+}
+.mascot {
+  transform-origin: 50px 96px;
+}
+.ink-smile,
+.mascot.responding .ink-look {
+  display: none;
+}
+.mascot.responding .ink-smile {
+  display: inline;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .brand:focus-visible::after,
-  .brand:hover::after {
-    content: '';
-    pointer-events: none;
-    position: absolute;
-    width: var(--mark-size);
-    height: var(--mark-size);
-    left: 0;
-    top: calc(50% - var(--mark-size) / 2);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='22' y='19' width='66' height='48' rx='14' fill='%23244ff1'/%3E%3Cpath d='M31 46q9-10 18 0m13 0q9-10 18 0' stroke='white' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
-    animation: ink-blink 260ms ease-in-out both;
+  .ink-pupils {
+    transition: transform 120ms ease-out;
+  }
+  .brand:is(:hover, :focus-visible) .ink-look {
+    transform-origin: 52px 47px;
+    animation: ink-blink 5.8s ease-in-out infinite;
   }
 }
 @keyframes ink-blink {
-  0%, 100% {
-    clip-path: inset(0 0 100%);
+  0%, 5%, 8%, 100% {
+    transform: scaleY(1);
   }
-  40%, 60% {
-    clip-path: inset(0);
+  6.5% {
+    transform: scaleY(0.08);
   }
 }
 nav a[aria-current] {

@@ -24,13 +24,18 @@ def test(page, lang, width):
     for region in ("header", "footer"):
         link = find(region + " .brand")
         expect(link).to_have_accessible_name("Ink UX Lab · " + ("返回首页" if lang == "zh" else "Home"))
-        assert link.evaluate("""async el => {
-            const logo = el.querySelector('img')
-            await logo.decode()
+        # External SVG fragments load independently of the page's first paint.
+        page.wait_for_function("""selector => {
+            const parts = document.querySelectorAll(selector + " use:not(.ink-smile)")
+            return parts.length === 4 && [...parts].every(part => part.getBBox().width > 0)
+        }""", arg=region + " .brand")
+        assert link.evaluate("""el => {
+            const logo = el.querySelector('svg')
+            const box = logo.viewBox.baseVal
             const {width, height} = logo.getBoundingClientRect()
             const rect = el.getBoundingClientRect()
             const next = [...el.parentElement.children].find(x => x !== el && x.offsetWidth)
-            return Math.abs(width / height - logo.naturalWidth / logo.naturalHeight) < 0.01 &&
+            return Math.abs(width / height - box.width / box.height) < 0.01 &&
                    rect.height >= 44 && rect.right <= next.getBoundingClientRect().left
         }""")
     find(".root img").evaluate("img => img.decode()")
@@ -139,6 +144,32 @@ def test(page, lang, width):
     print("OK", lang, width, "ticket, four routes, 60 examples, 20 tools and checklist", flush=True)
 
 
+def test_mascot(page):
+    page.goto(URL + "?lang=zh#work")
+    link = page.locator("header .brand")
+    link.click()
+    expect(page.locator(".welcome")).to_be_visible()
+    # Pause at the apex so slow machines check the same expression.
+    page.wait_for_function("""() => {
+        const hop = document.getAnimations().find(a => a.id === "ink-hop")
+        if (!hop) return false
+        hop.pause()
+        hop.currentTime = hop.effect.getTiming().duration * 0.38
+        return true
+    }""")
+    eyes = link.locator(".ink-look")
+    smile = link.locator(".ink-smile")
+    expect(eyes).to_be_hidden()
+    expect(smile).to_be_visible()
+    page.evaluate("document.getAnimations().find(a => a.id === 'ink-hop').finish()")
+    expect(eyes).to_be_visible()
+    expect(smile).to_be_hidden()
+    page.emulate_media(reduced_motion="reduce")
+    link.click()
+    expect(link.locator(".responding")).to_have_count(0)
+    expect(eyes).to_be_visible()
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("BROWSER_PATH"))
     for language, size in (("zh", 1440), ("en", 390), ("zh", 320), ("en", 866)):
@@ -148,4 +179,5 @@ with sync_playwright() as pw:
         test(tab, language, size)
         assert not errors, errors
         tab.close()
+    test_mascot(browser.new_page(reduced_motion="no-preference"))
     browser.close()

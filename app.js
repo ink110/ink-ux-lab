@@ -1,3 +1,4 @@
+import { brand, greet } from './brand.js?v=10'
 import { watchVersion } from './updates.js?v=6'
 import { scopeTrigger, chooseReview } from './review-scope.js?v=6'
 import { picker } from './picker.js?v=7'
@@ -67,8 +68,6 @@ let active = -1,
 const t = (cn, eng) => (Array.isArray(cn) ? cn[+en] : en ? eng : cn)
 const num = (i) => String(i + 1).padStart(2, '0')
 const updateNotice = watchVersion(import.meta.url, t)
-const brand = () =>
-  `<a href="#home" class="brand" aria-label="Ink UX Lab · ${t('返回首页', 'Home')}"><img src="./assets/logo.svg?v=9" width="459" height="100" alt="Ink UX Lab"></a>`
 const tabs = (items, n, act) =>
   items
     .map(
@@ -126,12 +125,12 @@ function header(page) {
     ['checklist', '评审清单', 'Checklist'],
   ]
   $('#top').innerHTML =
-    `<div class="wrap barline">${brand()}<nav id="nav">${nav.map(([path, cn, eng]) => `<a href="#${path}" ${page === path ? 'aria-current="page"' : ''}>${t(cn, eng)}</a>`).join('')}<button data-act="skill">AI Skill ${icon('out', 14)}</button></nav>
+    `<div class="wrap barline">${brand(t)}<nav id="nav">${nav.map(([path, cn, eng]) => `<a href="#${path}" ${page === path ? 'aria-current="page"' : ''}>${t(cn, eng)}</a>`).join('')}<button data-act="skill">AI Skill ${icon('out', 14)}</button></nav>
  <div class="tools"><button data-act="search" class="search" aria-label="${t('搜索', 'Search')}">${icon('search', 18)}<span>${t('搜索', 'Search')}</span><kbd>${navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'} K</kbd></button>
  <button data-act="lang" aria-label="${t('Switch to English', '切换中文')}" class="lang">${icon('globe', 17)} ${t('EN', '中文')}</button>${git()}
  ${iname('menu', 'menu', t('导航', 'Menu'), 'aria-controls="nav" aria-expanded="false"')}</div></div>`
   $('footer').innerHTML =
-    `<div class="wrap foot">${brand()}<span>${t('为设计师、产品经理和开发者而作', 'Built for designers, product managers and developers')}</span><button data-act="skill">AI Skill ${icon('out', 14)}</button>${git()}</div>`
+    `<div class="wrap foot">${brand(t)}<span>${t('为设计师、产品经理和开发者而作', 'Built for designers, product managers and developers')}</span><button data-act="skill">AI Skill ${icon('out', 14)}</button>${git()}</div>`
 }
 function experiments() {
   main.innerHTML = `<section class="hero"><div class="wrap">
@@ -203,7 +202,7 @@ function mapTree() {
      return `<path d="M540 270 C${x} 270 540 ${y} ${x} ${y}" stroke="${colors[i + mapIndex * 6][1]}" fill="none" stroke-width="2"/>`
    })
    .join('')}</svg>
- <div class="root"><img alt="" src="./assets/mark.svg?v=9" width="36" height="36">${t(tracks[mapIndex])}</div>
+ <div class="root"><img alt="" src="./assets/mark.svg?v=10" width="36" height="36">${t(tracks[mapIndex])}</div>
  ${section.map((l, i) => `<div class="branch b${i}" style="--c:${colors[i + mapIndex * 6][1]};--bg:${colors[i + mapIndex * 6][0]};--y:${100 + (i % 3) * 170}px"><a href="#lab/${l.id}"><small>${num(i + mapIndex * 6)}</small>${t(labQuestions[l.id])}</a><div>${knowledge(i + mapIndex * 6, 0, true)}${knowledge(i + mapIndex * 6, 1, true)}</div></div>`).join('')}</div></div></div>`
   scale()
 }
@@ -715,6 +714,7 @@ document.addEventListener('click', (e) => {
   const link = e.target.closest('a')
   if (link?.hash && link.origin === location.origin && link.target !== '_blank') {
     modal.close()
+    if (link.classList.contains('brand')) greet(e, link)
     if (link.hash === location.hash) {
       e.preventDefault()
       if (link.hash.startsWith('#library')) $('#library')?.scrollIntoView()
