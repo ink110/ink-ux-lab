@@ -49,9 +49,9 @@ const paths = [
     'Try two designs',
     '试着删除一个模拟项目。先问「确定删除吗？」和删完能撤销，哪种更方便？',
     'Delete a sample project. Compare a warning before deletion with an undo button afterward.',
-    '试试删除与撤销',
-    'Try deleting a project',
-    '#lab/undo',
+    '浏览全部实验',
+    'Explore all labs',
+    '#labs',
     '#325cf6',
     '#e8efff',
   ],
@@ -105,9 +105,9 @@ function pathCard(row, t) {
 export function introduction(t) {
   return `<section class="welcome"><div class="wrap">
  <div class="guide-intro">
- <div class="eyebrow"><i></i>${t('知识地图　/　新手指南', 'KNOWLEDGE MAP　/　START HERE')}</div>
- <h1>${t('学会让 App 和网站<span>更好用</span>', 'Learn to make apps<br> <span>easier to use</span>')}</h1>
- <p>${t('Ink UX Lab 是一个免费的界面设计学习网站。你可以在模拟页面里试两种设计，看看哪种更方便，也可以用现成工具检查自己的设计、做汇报 PPT。', 'Ink UX Lab is a free place to learn interface design. Try two versions of a page, see which works better, or use a tool to review a design or build a slide deck.')}</p>
+ <div class="eyebrow"><i></i>${t('免费学界面设计', 'LEARN INTERFACE DESIGN FOR FREE')}</div>
+ <h1>${t('学会让 App 和网站<span>更好用</span>', 'Make apps and websites <span>easier to use</span>')}</h1>
+ <p>${t('在 Ink UX Lab，你可以动手做 24 个实验，看看怎样让表单更好填、重要消息更好找。还有 20 个实用工具，帮你检查页面、整理反馈、做汇报 PPT。', 'Try 24 interactive experiments to make forms easier to fill out and important messages easier to spot. Use 20 tools to check a page, sort feedback or build a slide deck.')}</p>
  <div class="row"><a href="#lab/type/1/0" class="btn blue">${t('进入车票实验', 'Try the ticket lab')} ${icon('arrow', 17)}</a><a class="btn" href="#work">${t('查看全部工具', 'Explore tools')}</a></div>
  </div>
  <div class="quick-demo">
@@ -189,7 +189,7 @@ export function toolGuide(t) {
  <section class="guide-help"><div class="wrap"><h2>${t('还有这些用法', 'More ways to use the site')}</h2>
  <div class="guide-tips">
  <article><h3>${icon('search', 18)} ${t('直接搜一个问题', 'Find a topic')}</h3><p>${t('搜「断网」「订酒店」或「年度」，找到相关实验、知识卡和工具。', 'Search for “offline”, “hotel” or “annual” to find examples, cards and tools.')}</p><button class="textbtn" data-act="search">${t('打开搜索', 'Open search')} ${icon('arrow', 15)}</button></article>
- <article><h3>${icon('book', 18)} ${t('下次接着做', 'Pick up later')}</h3><p>${t('点实验右上角的书签就能收藏。工具里的内容请先用「保存进度文件」下载，回来后再打开。', 'Bookmark a lab using its top-right icon. In a tool, save a progress file and reopen it when you return.')}</p><a class="textbtn" href="#library/all">${t('去挑一个实验', 'Choose a lab')} ${icon('arrow', 15)}</a></article>
+ <article><h3>${icon('book', 18)} ${t('下次接着做', 'Pick up later')}</h3><p>${t('点实验右上角的书签就能收藏。工具里的内容请先用「保存进度文件」下载，回来后再打开。', 'Bookmark a lab using its top-right icon. In a tool, save a progress file and reopen it when you return.')}</p><a class="textbtn" href="#labs">${t('去挑一个实验', 'Choose a lab')} ${icon('arrow', 15)}</a></article>
  <article><h3>${icon('bolt', 18)} ${t('请 AI 一起检查', 'Review with AI')}</h3><p>${t('在实验下方复制检查要求，发给你常用的 AI 助手。使用 Codex 的人还可以下载评审工具。', 'Copy the review instructions below any lab into your AI assistant. Codex users can also install the review skill.')}</p><button class="textbtn" data-act="skill">${t('了解 AI 评审工具', 'About the AI skill')} ${icon('arrow', 15)}</button></article>
  </div></div></section>`
 }

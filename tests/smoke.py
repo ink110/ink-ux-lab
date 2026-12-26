@@ -9,6 +9,7 @@ URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/"
 def test(page, width):
     page.set_viewport_size({"width": width, "height": 920})
     page.set_default_timeout(4500)
+    page.set_default_navigation_timeout(20000)
     page.goto(URL)
     find = page.locator
 
@@ -26,6 +27,9 @@ def test(page, width):
         page.wait_for_function("() => document.activeElement === document.querySelector('main') || document.activeElement === document.body")
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), path
 
+    expect(find(".welcome")).to_be_visible()
+    expect(find("nav [aria-current]")).to_have_attribute("href", "#home")
+    find('.start-path[href="#labs"]').click()
     expect(find(".labcard")).to_have_count(24)
     expect(find(".import-preview output")).to_have_text("983")
     action("preview", 1)
@@ -179,6 +183,8 @@ def test(page, width):
     assert "ink-ux-review" in download.path().read_text()
     action("close")
     go("home")
+    expect(find(".welcome")).to_be_visible()
+    go("labs")
     action("saved")
     expect(find(".labcard")).to_have_count(1)
     print("OK", width, "six labs, map, saved state, exports, search, language and skill")

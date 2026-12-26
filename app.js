@@ -9,7 +9,7 @@ import {
   toolGuide,
   trackNames as tracks,
   trackIntro,
-} from './guide.js'
+} from './guide.js?v=34'
 const audiences = [
   ['全部', 'All'],
   ['办公软件', 'Work apps'],
@@ -91,9 +91,9 @@ async function copy(text) {
 }
 function header(page) {
   const nav = [
-    ['home', '交互实验', 'Labs'],
+    ['home', '首页', 'Home'],
+    ['labs', '交互实验', 'Labs'],
     ['work', '工作实战', 'Workshops'],
-    ['map', '知识地图', 'Start here'],
     ['checklist', '评审清单', 'Checklist'],
   ]
   $('#top').innerHTML =
@@ -104,12 +104,12 @@ function header(page) {
   $('footer').innerHTML =
     `<div class="wrap foot">${brand()}<span>${t('为设计师、产品经理和开发者而作', 'Built for designers, product managers and developers')}</span><button data-act="skill">AI Skill ${icon('out', 14)}</button>${git()}</div>`
 }
-function home() {
+function experiments() {
   main.innerHTML = `<section class="hero"><div class="wrap">
  <div class="intro"><div class="eyebrow"><i></i> INTERACTIVE UX LAB</div>
  <h1>${t('设计决策<span>实验室</span>', 'UX Decision <span>Lab</span>')}</h1>
- <p>${t('免费学界面设计，亲手试试怎样让软件更好用。<br>24 个模拟实验，20 个能直接用的工作工具。', 'Learn what makes an app easy to use. Try 24 interactive examples and 20 practical tools for free.')}</p>
- <div class="row"><a class="btn blue" href="#map">${t('新手从这里开始', 'Start here')} ${icon('arrow', 19)}</a><a class="btn" href="#work">${icon('layers')}${t('工作实战', 'Workshops')}</a></div></div>
+ <p>${t('选一个场景，亲手试试两种设计。<br>从填写表格到预订酒店，看哪种做法更方便。', 'Pick a task and try two designs. From filling out a form to booking a hotel, see which one is easier.')}</p>
+ <div class="row"><a class="btn blue" href="#lab/undo">${t('试试删除与撤销', 'Try undo')} ${icon('arrow', 19)}</a><a class="btn" href="#library/all">${icon('layers')}${t('全部 24 个实验', 'All 24 labs')}</a></div></div>
  <section class="import-preview" aria-label="${t('批量导入预览', 'Import preview')}"></section>
  </div></section><section class="wrap library" id="library"></section>`
   preview(0)
@@ -139,10 +139,10 @@ const pageTitle = (label, title, desc) =>
   `<div class="pagehead"><div class="eyebrow"><i></i>${label}</div><h1>${title}</h1><p>${desc}</p></div>`
 const knowledge = (i, j, simple = false) =>
   `<button class="concept" data-act="card" data-i="${i}" data-j="${j}"><span class="mark" style="background:${colors[i][1]}"></span>${simple ? t(...plain[labs[i].id][j].slice(0, 2)) : t(labs[i].cards[j][0])} ${icon('out', 15)}</button>`
-function map() {
+function home() {
   main.innerHTML = `${introduction(t)}
  <section class="wrap questions" id="guide-cards" tabindex="-1">
- <div class="section-head"><h2>${t('从一个问题读懂设计', 'Explore design through questions')}</h2><a class="textbtn" href="#library/all">${t('全部实验', 'All labs')} ${icon('arrow', 16)}</a></div>
+ <div class="section-head"><h2>${t('从一个问题读懂设计', 'Explore design through questions')}</h2><a class="textbtn" href="#labs">${t('全部实验', 'All labs')} ${icon('arrow', 16)}</a></div>
  <p>${t('挑一个熟悉的话题。点彩色标题，亲手做实验。点下面的小问题，用一个例子读懂原因。', 'Choose a topic. Open a colored heading to try an experiment or select a question below it for a short explanation.')}</p>
  <div id="topic-panel"></div></section>
  ${toolGuide(t)}`
@@ -367,15 +367,20 @@ function render(keep = false) {
   const [page, id, scenario, variant] = location.hash.slice(1).split('/')
   active = page === 'lab' ? labs.findIndex((l) => l.id === id) : -1
   document.documentElement.lang = en ? 'en' : 'zh-CN'
-  document.title =
-    (active >= 0
-      ? t(labs[active].title)
-      : page === 'map'
-        ? t('知识地图 · 新手指南', 'Start here · Knowledge map')
-        : page === 'checklist'
-          ? t('评审清单', 'Checklist')
-          : t('设计决策实验室', 'UX Decision Lab')) + ' · Ink UX Lab'
-  header(['work', 'map', 'checklist'].includes(page) ? page : 'home')
+  // Keep #map links on the homepage and #library links in the experiment catalog.
+  const section = ['lab', 'labs', 'library'].includes(page)
+    ? 'labs'
+    : ['work', 'checklist'].includes(page)
+      ? page
+      : 'home'
+  const titles = {
+    home: t('学会让 App 和网站更好用', 'Make apps and websites easier to use'),
+    labs: active >= 0 ? t(labs[active].title) : t('交互实验', 'Labs'),
+    checklist: t('评审清单', 'Checklist'),
+    work: t('工作实战', 'Workshops'),
+  }
+  document.title = titles[section] + ' · Ink UX Lab'
+  header(section)
   if (active >= 0) {
     if (!keep) {
       const labData = labs[active]
@@ -388,18 +393,18 @@ function render(keep = false) {
     lab(active)
   } else if (page === 'work') {
     const w = workCopy.find((x) => x[0] === id)
-    document.title = (w ? t(w[1], w[2]) : t('工作实战', 'Workshops')) + ' · Ink UX Lab'
+    if (w) document.title = t(w[1], w[2]) + ' · Ink UX Lab'
     stop = showWork(main, id, t, copy, toast)
-  } else if (page === 'map') {
-    const idx = Number(id)
+  } else if (section === 'home') {
+    const idx = page === 'map' ? Number(id) : 0
     if (!keep) mapIndex = Number.isInteger(idx) && idx >= 0 && idx < 4 ? idx : 0
     zoom = 1
-    map()
+    home()
   } else if (page === 'checklist') {
     if (!keep) scope = labs.findIndex((l) => l.id === id)
     checklist()
   } else {
-    if (page === 'home' && !keep) {
+    if (page !== 'library' && !keep) {
       filter = 0
       audience = 0
     }
@@ -407,7 +412,7 @@ function render(keep = false) {
       audience = ['all', 'b2b', 'consumer'].indexOf(id)
       filter = 0
     }
-    home()
+    experiments()
   }
   if (!keep) {
     if (page === 'library') $('#library').scrollIntoView()
@@ -438,7 +443,7 @@ document.addEventListener('click', (e) => {
     modal.close()
     if (link.hash === location.hash) {
       e.preventDefault()
-      if (link.hash === '#library') $('#library')?.scrollIntoView()
+      if (link.hash.startsWith('#library')) $('#library')?.scrollIntoView()
       else if (link.hash === '#map/tools') $('#guide-tools')?.scrollIntoView()
       else if (/^#map\/[0-3]$/.test(link.hash)) $('#guide-cards')?.scrollIntoView()
       else scrollTo(0, 0)

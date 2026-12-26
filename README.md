@@ -7,8 +7,8 @@
 <p align="center">
   <a href="https://ink110.github.io/ink-ux-lab/?lang=zh"><b>中文体验</b></a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/?lang=en"><b>Try in English</b></a> &nbsp;·&nbsp;
+  <a href="https://ink110.github.io/ink-ux-lab/?lang=zh#labs"><b>交互实验</b></a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/#work"><b>工作实战</b></a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink-ux-lab/?lang=zh#map"><b>新手指南</b></a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink-ux-lab/#checklist">评审清单</a> &nbsp;·&nbsp;
   <a href="skills/ink-ux-review/SKILL.md">AI Skill</a> &nbsp;·&nbsp;
   <a href="https://ink110.github.io/ink110/">Ink 的全部作品</a>
@@ -16,18 +16,18 @@
 
 ## 第一次来，先试试这张车票
 
-打开[知识地图](https://ink110.github.io/ink-ux-lab/?lang=zh#map)，找一找检票口。把「只放一行」改成「允许换行」，看看刚才少了什么。想自己调大字号，再进入[车票实验](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0)试试。
+打开[首页](https://ink110.github.io/ink-ux-lab/?lang=zh)，找一找检票口。把「只放一行」改成「允许换行」，看看刚才少了什么。想自己调大字号，再进入[车票实验](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0)试试。
 
-[![新手指南，先在车票上试试两种排版，再选择要学的内容](assets/guide.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#map)
+[![首页，先在车票上试试两种排版，再选择要学的内容](assets/guide.png)](https://ink110.github.io/ink-ux-lab/?lang=zh)
 
 | 你想做什么？ | 可以从这里开始 |
 | --- | --- |
-| 动手试两种设计 | [24 个实验](https://ink110.github.io/ink-ux-lab/?lang=zh#library/all)里可以试着改订单、订酒店、在断网时发消息。所有操作都在模拟页面里完成。 |
+| 动手试两种设计 | [24 个实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)里可以试着改订单、订酒店、在断网时发消息。所有操作都在模拟页面里完成。 |
 | 弄懂为什么 | [48 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)从生活里的问题讲起。点开看例子，想学得更深再展开读原理。 |
 | 完成手头的工作 | [按任务找工具](https://ink110.github.io/ink-ux-lab/?lang=zh#map/tools)，20 个工具都能先看示例，再用自己的材料做一遍。 |
 | 检查有没有遗漏 | [72 个检查问题](https://ink110.github.io/ink-ux-lab/?lang=zh#checklist)按实验分组，可以逐项勾选，下载后发给同事。 |
 
-**New here?** [Try the ticket example](https://ink110.github.io/ink-ux-lab/?lang=en#map) and see why a line break matters. Explore 24 experiments, 48 short lessons, 20 work tools and a 72-question checklist.
+**New here?** [Try the ticket example](https://ink110.github.io/ink-ux-lab/?lang=en) and see why a line break matters. Explore 24 experiments, 48 short lessons, 20 work tools and a 72-question checklist.
 
 ## 今天要交付什么？
 
@@ -60,7 +60,13 @@
 - 文字对比度使用 [WCAG 2.2 的 AA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) 和 [AAA](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html) 阈值，限不透明纯色。多语言适配按本机系统字体估算单行宽度。请在目标设备复核。
 - 客服反馈按自定关键词匹配，允许一条原文命中多个主题。次数反映样本里的提及量，不能推算全体用户占比。
 
-## 再试一道设计题
+## 交互实验
+
+[浏览全部 24 个实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)，按「办公软件」或「日常应用」挑一个熟悉的场景。点卡片右上角的书签可以收藏，下次在同一浏览器里继续看。
+
+[![交互实验页面，可切换批量导入规则、筛选和浏览实验](assets/preview.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)
+
+### 再试一道设计题
 
 **1,000 条记录里有 17 条错误。系统应该让多少条立即生效？**
 

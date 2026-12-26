@@ -14,13 +14,45 @@ def test(page, lang, width):
     base = URL + "?lang=" + lang
     find = page.locator
     page.goto(base)
-    find('.intro [href="#map"]').click()
     expect(find(".welcome h1")).to_contain_text("更好用" if lang == "zh" else "easier")
-    expect(find(".guide-intro p")).to_contain_text("免费" if lang == "zh" else "free")
+    expect(find(".guide-intro .eyebrow")).to_contain_text("免费" if lang == "zh" else "FREE")
+    for count in ("24", "20"):
+        expect(find(".guide-intro p")).to_contain_text(count)
+    expect(find("nav [aria-current]")).to_have_attribute("href", "#home")
+    expect(find(".import-preview")).to_have_count(0)
+    assert page.url == base
+    assert find("nav a").evaluate_all("links => links.map(a => a.hash)") == [
+        "#home", "#labs", "#work", "#checklist"
+    ]
+
+    def navigate(route):
+        menu = find('[data-act="menu"]')
+        if menu.is_visible():
+            menu.click()
+        find(f'nav a[href="#{route}"]').click()
+        expect(find('nav a[aria-current="page"]')).to_have_attribute("href", "#" + route)
+        expect(find('nav.open')).to_have_count(0)
+
+    navigate("labs")
+    expect(find(".import-preview")).to_be_in_viewport()
+    expect(find(".labcard")).to_have_count(24)
+    find('.intro [href="#library/all"]').click()
+    expect(find("#library h2")).to_be_in_viewport()
+    expect(find("nav [aria-current]")).to_have_attribute("href", "#labs")
+    navigate("home")
+    expect(find(".welcome h1")).to_be_in_viewport()
+    find(".start-path").first.click()
+    expect(find(".import-preview")).to_be_in_viewport()
+    find('.intro [href="#lab/undo"]').click()
+    expect(find("#sim")).to_be_visible()
+    expect(find("nav [aria-current]")).to_have_attribute("href", "#labs")
+    find("header .brand").click()
+    expect(find(".welcome h1")).to_be_in_viewport()
+    expect(find("nav [aria-current]")).to_have_attribute("href", "#home")
     expect(find(".start-path")).to_have_count(4)
     assert find(".start-path").evaluate_all(
         "links => links.map(a => a.hash)"
-    ) == ["#lab/undo", "#map/0", "#map/tools", "#checklist"]
+    ) == ["#labs", "#map/0", "#map/tools", "#checklist"]
     expect(find(".route-line b")).to_be_hidden()
     for setting in (1, 0, 1):
         toggle = find(f'[data-ticket="{setting}"]')
@@ -39,6 +71,7 @@ def test(page, lang, width):
     page.goto(base + "#map")
     find(".start-path").nth(1).click()
     expect(find("#guide-cards")).to_be_focused()
+    expect(find("nav [aria-current]")).to_have_attribute("href", "#home")
     seen = set()
     links = set()
     for idx in range(4):
@@ -89,6 +122,8 @@ def test(page, lang, width):
     page.goto(base + "#map")
     find(".start-path").last.click()
     expect(find(".checkgroup input")).to_have_count(72)
+    find("footer .brand").click()
+    expect(find(".welcome h1")).to_be_in_viewport()
     print("OK", lang, width, "ticket, four routes, 48 examples, 20 tools and checklist", flush=True)
 
 
