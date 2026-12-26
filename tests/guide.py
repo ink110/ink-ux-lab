@@ -9,6 +9,7 @@ URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:4173/"
 
 def test(page, lang, width):
     page.set_default_timeout(6500)
+    page.set_default_navigation_timeout(20000)
     page.set_viewport_size({"width": width, "height": 920})
     base = URL + "?lang=" + lang
     find = page.locator

@@ -1,7 +1,7 @@
-import { icon } from './art.js?v=2'
+import { icon } from './art.js?v=3'
 
 import { esc, btn, info, row, heading, table, fn } from './sim-ui.js'
-import { scenarios } from './scenarios.js'
+import { scenarios } from './scenarios.js?v=31'
 import { labs } from './content.js?v=2'
 const ord = (i) => `#IN-${1852 + i}`
 const amount = (i) => `¥${[256, 896, 258, 120, 859, 650, 480, 620, 760, 228, 121, 699][i]}`

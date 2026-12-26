@@ -19,7 +19,7 @@ let audience = 0,
   mapIndex = 0
 import { labs, groups } from './content.js?v=2'
 import { icon, colors, poster, stack } from './art.js?v=3'
-import { simulator } from './experiments.js?v=2'
+import { simulator } from './experiments.js?v=31'
 
 const $ = (s) => document.querySelector(s)
 const main = $('main'),

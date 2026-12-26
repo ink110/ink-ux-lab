@@ -1,5 +1,5 @@
 // All tasks run locally. "c" is the real constraint and "o" is the selected design.
-import { icon } from './art.js?v=2'
+import { icon } from './art.js?v=3'
 import { btn, info, row, heading, table, fn, esc } from './sim-ui.js'
 const small = (s) => `<small>${s}</small>`
 const tag = (s) => `<span class="token">${s}</span>`
