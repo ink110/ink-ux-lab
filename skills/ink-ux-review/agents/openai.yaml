@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ink UX Review"
+  short_description: "Review product decisions, edge cases and recovery"
+  brand_color: "#264FF5"
+  default_prompt: "Use $ink-ux-review to critique this interface and propose acceptance tests for its key decisions."
