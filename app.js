@@ -1,4 +1,5 @@
-import { showWork } from './work.js?v=3'
+import { poster } from './previews.js?v=33'
+import { showWork } from './work.js?v=33'
 import { workCopy, guides } from './work-content.js?v=3'
 import { plain, labQuestions } from './plain-cards.js'
 import {
@@ -18,7 +19,7 @@ const side = (i) => (i < 12 ? 1 : 2)
 let audience = 0,
   mapIndex = 0
 import { labs, groups } from './content.js?v=2'
-import { icon, colors, poster, stack } from './art.js?v=3'
+import { icon, colors } from './art.js?v=3'
 import { simulator } from './experiments.js?v=31'
 
 const $ = (s) => document.querySelector(s)
@@ -109,8 +110,9 @@ function home() {
  <h1>${t('设计决策<span>实验室</span>', 'UX Decision <span>Lab</span>')}</h1>
  <p>${t('免费学界面设计，亲手试试怎样让软件更好用。<br>24 个模拟实验，20 个能直接用的工作工具。', 'Learn what makes an app easy to use. Try 24 interactive examples and 20 practical tools for free.')}</p>
  <div class="row"><a class="btn blue" href="#map">${t('新手从这里开始', 'Start here')} ${icon('arrow', 19)}</a><a class="btn" href="#work">${icon('layers')}${t('工作实战', 'Workshops')}</a></div></div>
- <button class="blueprint" data-act="stack" aria-pressed="false" aria-label="${t('展开或收合图层', 'Explode or collapse layers')}">${stack(en)}<span class="layer-btn">${icon('layers', 16)}<span>${t('收合图层', 'Collapse')}</span></span></button>
+ <section class="import-preview" aria-label="${t('批量导入预览', 'Import preview')}"></section>
  </div></section><section class="wrap library" id="library"></section>`
+  preview(0)
   library()
 }
 function library() {
@@ -119,7 +121,7 @@ function library() {
       (audience === 0 || audience === side(i)) &&
       (filter === 0 || filter === l.group || (filter === 4 && stars.includes(i)))
         ? `
- <article class="labcard" style="--bg:${colors[i][0]};--color:${colors[i][1]}"><a href="#lab/${l.id}"><div class="poster"><small>EXP. ${num(i)}</small>${poster(i)}</div>
+ <article class="labcard" style="--bg:${colors[i][0]};--color:${colors[i][1]}"><a href="#lab/${l.id}"><div class="poster"><small>EXP. ${num(i)}</small>${poster(i,en)}</div>
  <div class="summary"><h3>${t(l.title)}${icon('out', 19)}</h3><p>${t(l.desc)}</p><div class="metadata">${t(audiences[side(i)])} <span>${t(groups[l.group])}</span><span>${icon('time', 14)}${i === 2 ? '3' : '2'} min</span></div></div></a>${fave(i)}</article>`
         : '',
     )
@@ -248,7 +250,7 @@ function lab(i) {
     practical = workCopy.find((w) => guides[w[0]].lab === l.id)
   main.innerHTML = `<section class="wrap page detail">
  <div class="section-head trail"><a href="#library">${icon('back')}${t('全部实验', 'All labs')}</a><div>${fave(i)}${iname('link', 'share', t('复制当前条件与方案链接', 'Copy link to this scenario and option'))}</div></div>
- <div class="lab-title">${pageTitle('EXP. ' + num(i) + '  /  ' + t(audiences[side(i)]) + '  /  ' + t(groups[l.group]), t(l.title), t(l.task))}<div class="lab-stamp" style="--bg:${colors[i][0]}">${poster(i)}</div></div>
+ <div class="lab-title">${pageTitle('EXP. ' + num(i) + '  /  ' + t(audiences[side(i)]) + '  /  ' + t(groups[l.group]), t(l.title), t(l.task))}<div class="lab-stamp" style="--bg:${colors[i][0]}">${poster(i,en)}</div></div>
  <div class="workbench"><div class="panel stage"><div id="controls"></div>
  <div class="sandbox"><div class="shell"><div class="shelltop"><b></b><b></b><b></b><small>${t('模拟环境', 'SANDBOX')}</small><button data-act="reset">${icon('reset', 14)}${t('重试', 'Reset')}</button></div><div id="sim"></div></div></div></div>
  <aside class="panel notes"><div class="label">${t('业务条件', 'Business context')}</div><div class="scenarios">${tabs(l.situations, conditions, 'condition')}</div>
@@ -469,14 +471,10 @@ document.addEventListener('click', (e) => {
     case 'card':
       card(i, +el.dataset.j)
       break
-    case 'stack': {
-      const collapsed = el.classList.toggle('collapsed')
-      el.setAttribute('aria-pressed', collapsed)
-      $('.layer-btn span').textContent = collapsed
-        ? t('展开图层', 'Expand')
-        : t('收合图层', 'Collapse')
+    case 'preview':
+      preview(i)
+      document.querySelector('[data-act=preview][aria-pressed=true]').focus({ preventScroll: true })
       break
-    }
     case 'track':
       mapIndex = i
       zoom = 1
@@ -586,3 +584,18 @@ addEventListener('keydown', (e) => {
 addEventListener('resize', scale)
 addEventListener('hashchange', () => render())
 render()
+
+// The preview uses the same initial receipt and business rules as lab/import.
+function preview(index) {
+  const batch = index === 1
+  const options = [['独立商品','Individual items'],['整批调价','Batch pricing']]
+  $('.import-preview').innerHTML =
+    '<div class="receipt-head"><strong>'+t('批量导入','Bulk import')+'</strong><span>'+icon('layers',16)+ (batch?'prices.csv':'products.csv')+'</span></div>'+
+    '<div class="preview-switch">'+tabs(options,index,'preview')+'</div>'+
+    '<div class="preview-data" aria-live="polite">'+
+    '<div>'+t('已生效','Active')+'<div><output>'+(batch?0:983)+'</output> / 1,000</div></div>'+
+    '<div class="preview-counts"><div>'+t('校验通过','Valid')+'<b>983</b></div><div>'+t('缺商品编号','Missing ID')+'<b>17</b></div></div></div>'+
+    '<div class="preview-track"><i style="width:'+(batch?0:98.3)+'%"></i></div>'+
+    '<p>'+ (batch?t('同一批价格需要同时生效，修好 17 条后整批提交。','Prices must change together. Fix 17 IDs, then submit all rows.'):t('每条资料独立生效，只需修正并重试剩下的 17 条。','Each item is independent. Fix and retry just the 17 missing IDs.'))+'</p>'+
+    '<a href="#lab/import/'+index+'/'+index+'">'+t('试试修复这批数据','Try fixing the rows')+icon('arrow',17)+'</a>'
+}

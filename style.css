@@ -2817,3 +2817,43 @@ nav {
 .slide:not(.slide0, .slide5) .slide-track {
   color: var(--blue);
 }
+
+/* A working receipt, with one switch for the two business rules. */
+.hero .wrap{justify-content:space-between;gap:4%;padding-block:40px}
+.hero .intro{padding-block:0}
+.import-preview {
+ width:45%;max-width:514px;flex:none;padding:25px 30px;background:#fff;border:1px solid #dde4fa;border-radius:18px;
+ box-shadow:0 20px 44px -24px #1735a249,0 3px 4px #28469806;
+ text-align:left;font-size:14px;line-height:1.5;color:var(--muted)
+}
+.receipt-head,.receipt-head span,.preview-data,.preview-counts div,.import-preview a,.preview-switch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.receipt-head strong{font-size:19px;letter-spacing:-.03em;color:var(--ink)}
+.receipt-head span{font:13px var(--mono)}
+.preview-switch{background:var(--soft);border-radius:9px;padding:4px;margin:17px 0;gap:3px}
+.preview-switch button{width:50%;color:var(--muted);font-weight:550;padding:7px 0;border-radius:6px}
+.preview-switch [aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 2px 6px #0d28721c}
+.preview-counts{width:41%;display:grid;gap:10px}
+.preview-counts b{color:var(--ink);font-size:17px}
+.preview-counts div:last-child b{color:#be4b16}
+.preview-data output{display:inline;color:var(--ink);font:600 47px/1.14 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em}
+.preview-track{height:7px;border-radius:5px;overflow:hidden;background:#e5eafa;margin:13px 0 15px}
+.preview-track i{height:100%;display:block;background:var(--blue)}
+.import-preview a{width:fit-content;font-weight:600;margin-top:13px;color:var(--blue)}
+.import-preview a:hover{text-decoration:underline}
+@media(max-width:1000px){
+.import-preview{width:46%;padding:18px;font-size:13px}
+.preview-counts{width:44%}
+.preview-data output{font-size:36px}
+}
+@media(max-width:760px){
+.hero .wrap{padding:34px 0 28px;gap:26px}
+.import-preview{width:100%;max-width:445px;font-size:14px}
+.preview-switch{margin:12px 0}
+}
+@media(max-width:380px){.import-preview{font-size:12px;padding:14px}.receipt-head strong{font-size:16px}.receipt-head span{font-size:11px}}
+.poster,.lab-stamp{background:linear-gradient(130deg,#f0f4fc,#dfe7f8)}
+.poster small,.work .poster small{color:#495872}
+.poster .art{display:block;transition:transform .35s ease}
+.labcard>a:hover .art{transform:translateY(-3px)}
+.labcard>a:hover .summary h3{color:var(--blue)}
+.lab-stamp .art{display:block}

@@ -1,7 +1,8 @@
+import { poster } from './previews.js?v=33'
 import { progressFile } from './progress-file.js'
 import { labs } from './content.js?v=2'
 import { workCopy, outlines, guides } from './work-content.js?v=3'
-import { icon, poster, colors } from './art.js?v=3'
+import { icon, colors } from './art.js?v=3'
 const esc = (s) =>
   String(s)
     .replaceAll('&', '&amp;')
@@ -713,7 +714,7 @@ function catalogue(main, t, tr) {
                   w = workCopy[i],
                   art = 24 + i,
                   fmt = guides[id].format
-                return `<article class="labcard" style="--bg:${colors[art][0]};--color:${colors[art][1]}"><a href="#work/${id}"><div class="poster"><small>W. ${no(i)}</small>${poster(art)}</div><div class="summary"><h3>${tr(w, 3)}${icon('out', 18)}</h3><p>${tr(w, 5)}</p><div class="metadata">${tr(w, 1)}<span>${outlines[id] ? 'PPTX + MD' : !fmt || fmt === 'MD' ? 'Markdown' : fmt + ' + MD'}</span></div></div></a></article>`
+                return `<article class="labcard" style="--bg:${colors[art][0]};--color:${colors[art][1]}"><a href="#work/${id}"><div class="poster"><small>W. ${no(i)}</small>${poster(art,t(false,true))}</div><div class="summary"><h3>${tr(w, 3)}${icon('out', 18)}</h3><p>${tr(w, 5)}</p><div class="metadata">${tr(w, 1)}<span>${outlines[id] ? 'PPTX + MD' : !fmt || fmt === 'MD' ? 'Markdown' : fmt + ' + MD'}</span></div></div></a></article>`
               })
               .join('')}</div>`,
       )

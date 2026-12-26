@@ -27,8 +27,12 @@ def test(page, width):
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), path
 
     expect(find(".labcard")).to_have_count(24)
-    action("stack")
-    expect(find(".blueprint")).to_have_attribute("aria-pressed", "true")
+    expect(find(".import-preview output")).to_have_text("983")
+    action("preview", 1)
+    expect(find(".import-preview output")).to_have_text("0")
+    expect(find(".import-preview a")).to_have_attribute("href", "#lab/import/1/1")
+    action("preview", 0)
+    expect(find(".import-preview output")).to_have_text("983")
     action("audience", 1)
     expect(find(".labcard")).to_have_count(12)
     action("star", 0)

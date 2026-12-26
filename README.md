@@ -1,4 +1,4 @@
-[![Ink UX Lab · 设计决策实验室](.github/cover.png)](https://ink110.github.io/ink-ux-lab/)
+[![Ink UX Lab · 设计决策实验室](.github/cover.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/selection/1/1)
 
 <h1 align="center">Ink UX Lab · 设计决策实验室</h1>
 
@@ -148,7 +148,7 @@ python3 -m venv .venv
 .venv/bin/python tests/progress.py
 ```
 
-[guide.js](guide.js) 和 [plain-cards.js](plain-cards.js) 提供新手导览和日常例子，[content.js](content.js) 和 [cases.js](cases.js) 保存双语实验与知识卡，[experiments.js](experiments.js) 和 [scenarios.js](scenarios.js) 负责模拟操作，[work.js](work.js) 和 [tools.js](tools.js) 组织实战工具，[tool-content.js](tool-content.js) 提供新增练习与方法说明，[art.js](art.js) 生成原创 SVG 插图。欢迎在 [Issues](https://github.com/ink110/ink-ux-lab/issues) 提交让你改变设计判断的业务条件，请使用虚构数据。
+[guide.js](guide.js) 和 [plain-cards.js](plain-cards.js) 提供新手导览和日常例子，[content.js](content.js) 和 [cases.js](cases.js) 保存双语实验与知识卡，[experiments.js](experiments.js) 和 [scenarios.js](scenarios.js) 负责模拟操作，[work.js](work.js) 和 [tools.js](tools.js) 组织实战工具，[tool-content.js](tool-content.js) 提供新增练习与方法说明，[previews.js](previews.js) 用每个练习的示例数据绘制界面预览。欢迎在 [Issues](https://github.com/ink110/ink-ux-lab/issues) 提交让你改变设计判断的业务条件，请使用虚构数据。
 
 PPTX 导出按需加载随站点分发的 [PptxGenJS 4.0.1](vendor/PptxGenJS-LICENSE.txt) 和 [JSZip](vendor/JSZip-MIT.txt)。
 
