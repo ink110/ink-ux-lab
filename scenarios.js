@@ -1,5 +1,5 @@
 // All tasks run locally. "c" is the real constraint and "o" is the selected design.
-import { icon } from './art.js?v=3'
+import { icon } from './art.js?v=4'
 import { btn, info, row, heading, table, fn, esc } from './sim-ui.js'
 const small = (s) => `<small>${s}</small>`
 const tag = (s) => `<span class="token">${s}</span>`
@@ -433,7 +433,7 @@ function search(t, c, o, refresh, d) {
               `<input class="place" aria-label="${t('关键词', 'Query')}" data-field="q" maxlength="32" value="${esc(d.query)}">`,
               btn('find', t('查看全部', 'See all'), 'primary'),
             ) +
-            `<div id="hits">${group(...hits.map((x) => tile('p' + x.i, x.s, (x.i + 1) * 200 + ' m'))) || ''}${!hits.length ? info(t('暂无匹配，请调整输入或查看全部。', 'No matches. Edit or see all.')) : ''}</div>` +
+            `<div class="hits">${group(...hits.map((x) => tile('p' + x.i, x.s, (x.i + 1) * 200 + ' m'))) || ''}${!hits.length ? info(t('暂无匹配，请调整输入或查看全部。', 'No matches. Edit or see all.')) : ''}</div>` +
             (!o && !all && !d.removed ? btn('remove', t('移除历史', 'Clear recent')) : ''))
       )
     },
@@ -448,38 +448,8 @@ function search(t, c, o, refresh, d) {
         d.query = value
         const temp = document.createElement('div')
         temp.innerHTML = draw()
-        el.querySelector('#hits').replaceChildren(...temp.querySelector('#hits').childNodes)
+        el.querySelector('.hits').replaceChildren(...temp.querySelector('.hits').childNodes)
       },
-    },
-  )
-}
-function type(t, c, o) {
-  let scale = c ? 2 : 0,
-    open = false,
-    checked = false
-  return fn(
-    () =>
-      headline(t('乘车凭证', 'Ticket'), 100 + scale * 25 + '%') +
-      row(
-        btn('minus', 'A−', '', scale ? '' : 'disabled'),
-        btn('plus', 'A+', '', scale === 3 ? 'disabled' : ''),
-      ) +
-      `<div class="typecard ${o || open ? 'flow' : ''}" style="font-size:${15 + scale * 4}px"><b>G204　08:30</b><div>${t('海岸北站 · 东广场二层 · 06 号检票口', 'Coast North · East Hall Level 2 · Gate 06')}</div></div>` +
-      (!o ? btn('expand', open ? t('收起', 'Collapse') : t('展开全文', 'Show full text')) : '') +
-      row(t('检票口', 'Gate'), tools(...['03', '06', '09'].map((n) => btn(n, n)))) +
-      (checked
-        ? status(
-            checked === '06'
-              ? t('正确，06 号口。', 'Correct, gate 06.')
-              : t('请再核对票面。', 'Check the ticket again.'),
-            checked === '06',
-          )
-        : ''),
-    (k) => {
-      if (k === 'minus') scale--
-      else if (k === 'plus') scale++
-      else if (k === 'expand') open = !open
-      else checked = k
     },
   )
 }
@@ -844,7 +814,6 @@ export const scenarios = {
   export: report,
   pickup,
   search,
-  type,
   inbox,
   feed,
   empty,

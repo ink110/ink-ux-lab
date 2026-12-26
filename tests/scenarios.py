@@ -46,7 +46,7 @@ with sync_playwright() as pw:
         for id,paths in cases.items():
             p.goto(url+'#lab/'+id)
             f('.reading').wait_for()
-            assert f('.trail a').is_visible()
+            assert f('.trail a[href="#library"]').is_visible()
             for i,(steps,result) in enumerate(paths):
                 f(f'[data-act=condition][data-i="{i}"]').click()
                 for cmd in steps.split():

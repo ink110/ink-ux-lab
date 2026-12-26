@@ -1,4 +1,5 @@
-import { icon } from './art.js?v=3'
+import { pass } from './rail.js?v=4'
+import { icon } from './art.js?v=4'
 import { groupsAtWork } from './tool-content.js'
 import { workCopy } from './work-content.js?v=3'
 
@@ -39,10 +40,9 @@ export function trackIntro(n, t) {
   return `<button class="topic-question" data-act="card" data-i="${i}" data-j="${j}">${icon('book', 17)}<span>${t('试读一张卡', 'Sample lesson')} · ${t(...tracks[n].slice(2))}</span>${icon('arrow', 15)}</button>`
 }
 
-const train = `<svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="6" y="3" width="20" height="21" rx="6" stroke="currentColor" stroke-width="2.4"/><path d="M6 15h20M16 4v11M9 29l4-5m10 5-4-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="11.5" cy="19.5" r="1.6" fill="currentColor"/><circle cx="20.5" cy="19.5" r="1.6" fill="currentColor"/></svg>`
 const paths = [
   [
-    'layers',
+    'cursor',
     '24 个交互实验',
     '24 experiments',
     '动手试两种设计',
@@ -56,7 +56,7 @@ const paths = [
     '#e8efff',
   ],
   [
-    'book',
+    'read',
     '48 张知识卡',
     '48 short lessons',
     '弄懂背后的原因',
@@ -70,7 +70,7 @@ const paths = [
     '#f0eaff',
   ],
   [
-    'list',
+    'bag',
     '20 个工作工具',
     '20 work tools',
     '完成手头的工作',
@@ -84,7 +84,7 @@ const paths = [
     '#daf6ef',
   ],
   [
-    'check',
+    'list',
     '72 个检查问题',
     '72 review questions',
     '检查有没有遗漏',
@@ -112,11 +112,7 @@ export function introduction(t) {
  </div>
  <div class="quick-demo">
  <h2>${t('字放大后，你能找到检票口吗？', 'Can you find the gate with larger text?')}</h2>
- <div class="sample-ticket">
- <div class="ticket-band">${train}<strong>G204</strong><span>08:30 ${t('出发', 'Departure')}</span></div>
- <div class="ticket-detail"><div class="route-line">${t('海岸北站 · 东广场候车大厅二层', 'Coast North · East Hall Level 2')} <b>${t('06 号检票口', 'Gate 06')}</b></div></div>
- <div class="ticket-foot"><i></i><span>${t('模拟车票', 'Demo ticket')}</span></div>
- </div>
+ <div class="paper-stack">${pass(t, 'landing')}</div>
  <div class="choice" role="group" aria-label="${t('选择车票排版', 'Ticket layout')}"><button type="button" aria-pressed="true" data-ticket="0">${t('只放一行', 'One line')}</button><button type="button" aria-pressed="false" data-ticket="1">${t('允许换行', 'Allow wrapping')}</button></div>
  <p role="status" class="ticket-hint">${ticketMessage(false, t)}</p>
  </div></div></section>
@@ -136,6 +132,7 @@ export function initTicket(main, t) {
     btn.onclick = () => {
       const wrap = btn.dataset.ticket === '1'
       demo.classList.toggle('wrapped', wrap)
+      main.querySelector('.guide-intro .blue').href = '#lab/type/1/' + Number(wrap)
       demo.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', btn === b))
       demo.querySelector('.ticket-hint').textContent = ticketMessage(wrap, t)
     }

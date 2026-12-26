@@ -1,4 +1,4 @@
-import { cases } from './cases.js'
+import { cases } from './cases.js?v=4'
 // Each pair is [Chinese, English]. A condition points to the matching option by index.
 export const groups = [
   ['全部', 'All'],

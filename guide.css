@@ -61,58 +61,6 @@
   color: #1e3158;
   text-align: center;
 }
-.sample-ticket {
-  position: relative;
-  margin: 18px 0 22px;
-  width: min(374px, 100%);
-  background: white;
-  box-shadow:
-    0 15px 30px -14px #224cb244,
-    0 1px 5px #224cb210;
-  border-radius: 17px;
-}
-.sample-ticket:before,
-.sample-ticket:after {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  z-index: -1;
-  border-radius: 14px;
-  transform: rotate(-7deg);
-  background: #c5d6ff;
-  border: 1px solid #afc4f6;
-}
-.sample-ticket:after {
-  transform: rotate(6deg);
-  background: #e0eaff;
-}
-.ticket-band,
-.ticket-foot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.ticket-band {
-  background: linear-gradient(115deg, #1c42e8, #3969ff);
-  padding: 12px 22px;
-  color: #fff;
-  border-radius: 16px 16px 0 0;
-  line-height: 1.2;
-}
-.ticket-band strong {
-  font-size: 21px;
-}
-.ticket-band span {
-  margin-left: auto;
-  font-weight: 560;
-  font-size: 14px;
-}
-.ticket-detail {
-  min-height: 88px;
-  display: flex;
-  align-items: center;
-  padding: 6px 23px;
-}
 .route-line {
   width: 100%;
   overflow: hidden;
@@ -142,29 +90,6 @@
   display: table;
   color: var(--blue);
   font-weight: 700;
-}
-.ticket-foot {
-  margin: 0 19px;
-  border-top: 2px dashed #e3e8f6;
-  padding: 10px 3px;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #586784;
-}
-.ticket-foot i {
-  width: 88px;
-  height: 15px;
-  background: repeating-linear-gradient(
-    90deg,
-    #293967 0 2px,
-    transparent 2px 4px,
-    #293967 4px 5px,
-    transparent 5px 8px,
-    #293967 8px 12px,
-    transparent 12px 15px,
-    #293967 15px 16px,
-    transparent 16px 18px
-  );
 }
 .quick-demo .choice {
   display: inline-flex;
@@ -501,9 +426,6 @@ dialog .reading-source {
   .path-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ticket-detail {
-    padding: 7px 17px;
-  }
   .guide-intro .btn {
     font-size: 14px;
   }
@@ -553,20 +475,6 @@ dialog .reading-source {
   }
   .quick-demo h2 {
     font-size: 16px;
-  }
-  .sample-ticket {
-    width: min(355px, 96%);
-    margin: 14px 0 18px;
-  }
-  .ticket-band {
-    padding: 10px 15px;
-  }
-  .ticket-detail {
-    min-height: 82px;
-  }
-  .ticket-foot {
-    padding: 7px 0;
-    margin: 0 16px;
   }
   .quick-demo .ticket-hint {
     font-size: 13px;

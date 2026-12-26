@@ -192,7 +192,7 @@ export function poster(i, en = false) {
         'G204',
         '08:30',
         text(t('海岸北站', 'Coast North'), 76, 124, 18, dark, 620) +
-          text(t('检票口 06', 'Gate 06'), 305, 126, 20, blue, 600, 'end'),
+          text(t('检票口 …', 'Gate …'), 305, 126, 20, blue, 600, 'end'),
       ),
     () =>
       split(

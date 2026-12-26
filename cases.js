@@ -512,29 +512,29 @@ export const cases = [
     related: 'feed',
     title: ['字号调大后，还看得全吗？', 'Can large text still fit?'],
     desc: [
-      '调整字号，观察时间、地点和操作能否一起保留。',
-      'Scale a ticket and inspect time, place and actions.',
+      '把车票字号调到 160%，看检票口会不会被截掉。',
+      'Scale the ticket to 160% and see if the gate stays visible.',
     ],
     task: [
-      '逐级放大车票上的文字，找到检票口。比较单行摘要与自动换行。',
-      'Enlarge a ticket and locate the gate. Compare a compact summary with reflow.',
+      '拖动滑块，放大车站与检票口信息。试试哪种排版能让你一眼找到检票口。',
+      'Drag the slider to enlarge the station details. Which layout keeps the gate in view?',
     ],
     situations: [
-      ['标准字号快览', 'Compact overview'],
+      ['常规阅读', 'Standard text'],
       ['大字阅读', 'Large text'],
     ],
     options: [
-      ['单行摘要', 'One line'],
-      ['内容重排', 'Reflow'],
+      ['只放一行', 'One line'],
+      ['自动换行', 'Wrap text'],
     ],
     reasons: [
       [
-        '空间有限时可把摘要控制在一行，前提是仍能展开原文，关键信息不能只有一个被截断的入口。',
-        'One line supports scanning if a clear expansion restores the full detail.',
+        '一行能放下站名和检票口时，扫一眼就能读完。如果你的屏幕上已经看不到检票口，请换成自动换行。',
+        'A single line is quick to scan when both the station and the gate fit. If the gate disappears on your screen, use wrapping.',
       ],
       [
-        '字体放大时，容器也要增长并让按钮换行。重点是读者仍能完成检票任务。',
-        'Let the container grow and move actions as text scales. Preserve task completion.',
+        '找检票口时，多点一次「展开全文」就多耽误一步。让车票随文字增高，放大字号后也能直接读到检票口。',
+        'When someone is looking for the gate, expanding the ticket costs an extra tap. Let the ticket grow with the text to keep the gate visible.',
       ],
     ],
     cards: [
@@ -557,7 +557,7 @@ export const cases = [
     ],
     check: ['用户能回到原字号吗？', 'Can people restore the original size?'],
     metric: [
-      '检查窄屏最大字号下能否读出站台并完成操作，记录截断和额外展开次数。',
+      '把字号拉到 200%，不用点「展开全文」就能找到检票口吗？再用窄屏试一次。',
       'Test the narrowest view at maximum size. Track clipping and extra taps.',
     ],
     source: [

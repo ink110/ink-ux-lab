@@ -1,4 +1,19 @@
 const icons = {
+  eyeOff:
+    'M3 3l18 18M10 5a10 10 0 0 1 12 7 15 15 0 0 1-3 4M6 6a16 16 0 0 0-4 6q5 10 15 6m-8-9a4 4 0 0 0 6 6',
+  compare: 'M3 4h18v16H3zM12 4v16',
+  prev: 'M15 6l-6 6 6 6',
+  next: 'M9 6l6 6-6 6',
+  tune: 'M3 6h5m4 0h9M3 18h9m4 0h5M8 3v6m8 6v6M3 12h18',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  read: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  cursor: 'M4 3l16 8-7 2-2 7zM14 14l6 6',
+  target: 'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 9-9m-4 0v4h4',
+  enter: 'M20 5v10H4m5-5-5 5 5 5',
+  up: 'M6 14l6-6 6 6',
+  down: 'M6 10l6 6 6-6',
+  bag: 'M3 7h18v13H3zM9 7V4h6v3m-12 5q9 3 18 0m-9 0v3',
+
   arrow: 'M4 12h16m-6-6 6 6-6 6',
   back: 'M20 12H4m6-6-6 6 6 6',
   out: 'M5 19 19 5M6 5h13v13',

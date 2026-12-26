@@ -1,5 +1,6 @@
-import { poster } from './previews.js?v=33'
-import { showWork } from './work.js?v=33'
+import { revealPage } from './motion.js?v=4'
+import { poster } from './previews.js?v=4'
+import { showWork } from './work.js?v=4'
 import { workCopy, guides } from './work-content.js?v=3'
 import { plain, labQuestions } from './plain-cards.js'
 import {
@@ -9,7 +10,7 @@ import {
   toolGuide,
   trackNames as tracks,
   trackIntro,
-} from './guide.js?v=34'
+} from './guide.js?v=4'
 const audiences = [
   ['全部', 'All'],
   ['办公软件', 'Work apps'],
@@ -18,9 +19,9 @@ const audiences = [
 const side = (i) => (i < 12 ? 1 : 2)
 let audience = 0,
   mapIndex = 0
-import { labs, groups } from './content.js?v=2'
-import { icon, colors } from './art.js?v=3'
-import { simulator } from './experiments.js?v=31'
+import { labs, groups } from './content.js?v=4'
+import { icon, colors } from './art.js?v=4'
+import { simulator } from './experiments.js?v=4'
 
 const $ = (s) => document.querySelector(s)
 const main = $('main'),
@@ -53,7 +54,11 @@ let active = -1,
   zoom = 1,
   conditions = 0,
   option = 0,
-  sim
+  sim,
+  peer,
+  dual = false,
+  peerIndex = 1,
+  otherDraft = {}
 const t = (cn, eng) => (Array.isArray(cn) ? cn[+en] : en ? eng : cn)
 const num = (i) => String(i + 1).padStart(2, '0')
 const brand = () =>
@@ -72,12 +77,27 @@ const git = () =>
 const closeBtn = () => iname('close', 'close', t('关闭', 'Close'))
 const fave = (i) =>
   `<button data-act="star" data-i="${i}" aria-pressed="${stars.includes(i)}" class="fave icon" aria-label="${t('收藏实验', 'Save lab')} ${num(i)}">${icon('book', 18, stars.includes(i) ? 'currentColor' : 'none')}</button>`
-function toast(msg) {
+function toast(msg, undo) {
   const el = $('#toast')
   el.textContent = msg
+  if (undo) {
+    const button = document.createElement('button')
+    button.textContent = t('撤销', 'Undo')
+    button.onclick = () => {
+      undo()
+      toast(t('已恢复勾选', 'Checks restored'))
+    }
+    el.append(button)
+  }
   el.classList.add('up')
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => el.classList.remove('up'), 2300)
+  toastTimer = setTimeout(
+    () => {
+      el.classList.remove('up')
+      el.replaceChildren()
+    },
+    undo ? 8000 : 2300,
+  )
 }
 async function copy(text) {
   try {
@@ -121,7 +141,7 @@ function library() {
       (audience === 0 || audience === side(i)) &&
       (filter === 0 || filter === l.group || (filter === 4 && stars.includes(i)))
         ? `
- <article class="labcard" style="--bg:${colors[i][0]};--color:${colors[i][1]}"><a href="#lab/${l.id}"><div class="poster"><small>EXP. ${num(i)}</small>${poster(i,en)}</div>
+ <article class="labcard" style="--bg:${colors[i][0]};--color:${colors[i][1]}"><a href="#lab/${l.id}"><div class="poster"><small>EXP. ${num(i)}</small>${poster(i, en)}</div>
  <div class="summary"><h3>${t(l.title)}${icon('out', 19)}</h3><p>${t(l.desc)}</p><div class="metadata">${t(audiences[side(i)])} <span>${t(groups[l.group])}</span><span>${icon('time', 14)}${i === 2 ? '3' : '2'} min</span></div></div></a>${fave(i)}</article>`
         : '',
     )
@@ -241,36 +261,126 @@ function checklist() {
 function progress() {
   const all = main.querySelectorAll('input').length,
     done = main.querySelectorAll('input:checked').length
+  $('[data-act=clear]').disabled = !done
+  for (const block of main.querySelectorAll('.checkgroup')) {
+    block.classList.toggle('complete', !block.querySelector('input:not(:checked)'))
+  }
   $('#progress').innerHTML =
-    `<progress value="${done}" max="${all}"></progress><span>${done} / ${all}</span>`
+    `<progress aria-label="${t('已检查', 'Reviewed')}" value="${done}" max="${all}"></progress><span>${done} / ${all}</span>`
 }
 function lab(i) {
   const l = labs[i],
     next = labs[(i + 1) % labs.length],
+    prev = labs[(i + labs.length - 1) % labs.length],
     practical = workCopy.find((w) => guides[w[0]].lab === l.id)
-  main.innerHTML = `<section class="wrap page detail">
- <div class="section-head trail"><a href="#library">${icon('back')}${t('全部实验', 'All labs')}</a><div>${fave(i)}${iname('link', 'share', t('复制当前条件与方案链接', 'Copy link to this scenario and option'))}</div></div>
- <div class="lab-title">${pageTitle('EXP. ' + num(i) + '  /  ' + t(audiences[side(i)]) + '  /  ' + t(groups[l.group]), t(l.title), t(l.task))}<div class="lab-stamp" style="--bg:${colors[i][0]}">${poster(i,en)}</div></div>
- <div class="workbench"><div class="panel stage"><div id="controls"></div>
- <div class="sandbox"><div class="shell"><div class="shelltop"><b></b><b></b><b></b><small>${t('模拟环境', 'SANDBOX')}</small><button data-act="reset">${icon('reset', 14)}${t('重试', 'Reset')}</button></div><div id="sim"></div></div></div></div>
- <aside class="panel notes"><div class="label">${t('业务条件', 'Business context')}</div><div class="scenarios">${tabs(l.situations, conditions, 'condition')}</div>
- <div id="reason"></div><div class="label">${t('相关知识卡', 'Related concepts')}</div><div class="row">${knowledge(i, 0)}${knowledge(i, 1)}</div></aside></div>
- <div class="review panel"><div><h3>${t('如何验证', 'How to validate')}</h3><p>${t(l.metric)}</p></div><div class="row"><button class="btn" data-act="ai">${icon('copy', 16)}${t('复制 AI 评审指令', 'Copy AI prompt')}</button><a class="btn blue" href="#checklist/${l.id}">${t('查看评审清单', 'Review checklist')}${icon('arrow')}</a></div></div>
+  const sideLink = (to, key) =>
+    `<a class="icon" href="#lab/${to.id}" title="${t(to.title)}" aria-label="${key === 'prev' ? t('上一个实验', 'Previous lab') : t('下一个实验', 'Next lab')} · ${t(to.title)}">${icon(key, 17)}</a>`
+  main.innerHTML = `<section class="wrap page detail" data-lab="${l.id}">
+ <div class="section-head trail"><a href="#library">${icon('grid', 16)}${t('全部实验', 'All labs')}</a>
+ <div>${sideLink(prev, 'prev')}<span class="lab-index">${num(i)} <i>/</i> ${labs.length}</span>${sideLink(next, 'next')}<em></em>${fave(i)}${iname('link', 'share', t('复制当前条件与方案链接', 'Copy link to this scenario and option'))}</div></div>
+ <div class="lab-title">${pageTitle(t(audiences[side(i)]) + '　/　' + t(groups[l.group]), t(l.title), t(l.task))}</div>
+ <div class="workbench">
+ <div class="stage panel">
+ <div id="controls"></div>
+ <div class="sandbox">
+ <div class="sample primary-sample"><div class="sample-name"></div><div class="shell"><div id="sim"></div></div></div>
+ <div class="sample secondary-sample" hidden><div class="sample-name"></div><div class="shell"><div id="peer"></div></div></div>
+ </div></div>
+ <aside class="notes panel">
+ <div class="label">${icon('tune', 17)}${t('切换场景', 'Scenario')}</div>
+ <div class="scenarios" role="group" aria-label="${t('切换场景', 'Choose a scenario')}">${tabs(l.situations, conditions, 'condition')}</div>
+ <div id="reason" aria-live="polite"></div>
+ <div class="learn"><div class="label">${icon('read', 17)}${t('背后的设计原理', 'Design principles')}</div>
+ <div class="row">${knowledge(i, 0)}${knowledge(i, 1)}</div></div></aside></div>
+ <div class="review panel"><div><h3>${icon('target', 19)} ${t('如何验证', 'How to validate')}</h3><p>${t(l.metric)}</p></div><div class="row"><button class="btn" data-act="ai">${icon('copy', 16)}${t('复制 AI 评审指令', 'Copy AI prompt')}</button><a class="btn blue" href="#checklist/${l.id}">${t('查看评审清单', 'Review checklist')}${icon('arrow')}</a></div></div>
  ${l.source ? `<div class="reading"><div class="label">${t('案例线索', 'Case notes')} · ${t(l.source)}</div><p>${t(l.story)}</p><a class="textbtn" href="#lab/${l.related}">${t('关联实验', 'Related')} · ${t(labs.find((x) => x.id === l.related).title)} ${icon('arrow', 15)}</a></div>` : ''}
  ${practical ? `<a class="textbtn" href="#work/${practical[0]}">${t('工作实战', 'Workshop')} · ${t(practical[3], practical[4])} ${icon('arrow', 15)}</a>` : ''}
  <a class="next" href="#lab/${next.id}">${t('下一个实验', 'Next lab')} · ${t(next.title)} ${icon('arrow')}</a></section>`
   simulate()
 }
+function updateReason() {
+  const l = labs[active]
+  $('#reason').innerHTML =
+    `<div class="rec">${icon('bolt', 16)}${t('建议采用', 'Recommended')} · ${t(l.options[conditions])}</div><p>${t(l.reasons[conditions])}</p>${conditions !== option && !dual ? `<button class="textbtn" data-act="option" data-i="${conditions}">${t('试试推荐方案', 'Try recommendation')} ${icon('arrow', 16)}</button>` : ''}`
+}
+function updateControls() {
+  const l = labs[active]
+  const letters = l.options
+    .map(
+      (v, i) =>
+        `<button data-act="option" data-i="${i}" aria-pressed="${i === option}"><b>${String.fromCharCode(65 + i)}</b>${t(v)}</button>`,
+    )
+    .join('')
+  $('#controls').innerHTML =
+    `<div class="seg" role="group" aria-label="${t('切换设计方案', 'Design option')}">${letters}</div>
+ <div class="compare-hint">${icon('compare', 18)}${l.id === 'type' ? t('拖动任一滑块，同步对比字号', 'Drag either slider to sync sizes') : t('两个方案可以分别操作', 'Try each design independently')}</div>
+ <div class="stage-tools"><button data-act="compare" aria-pressed="${dual}">${icon('compare', 17)}${dual ? t('退出对比', 'Exit split') : t('对比方案', 'Compare')}</button>${iname('reset', 'reset', t('重置练习', 'Reset exercise'), '', 17)}</div>`
+}
+function setupPeer() {
+  const l = labs[active]
+  peer?.stop?.()
+  peer = null
+  const second = $('.secondary-sample')
+  second.hidden = !dual
+  $('#peer').replaceChildren()
+  $('.workbench').classList.toggle('dual', dual)
+  if (!dual) {
+    sim?.refresh?.()
+    return
+  }
+  if (peerIndex === option || peerIndex >= l.options.length) peerIndex = option === 0 ? 1 : 0
+  const label = (index, other) =>
+    `<b>${String.fromCharCode(65 + index)}</b>${l.options.length === 2 ? t(l.options[index]) : `<select data-side="${other ? 'other' : 'main'}" aria-label="${other ? t('第二个方案', 'Second design') : t('第一个方案', 'First design')}">${l.options.map((name, i) => `<option value="${i}" ${index === i ? 'selected' : ''} ${i === (other ? option : peerIndex) ? 'disabled' : ''}>${t(name)}</option>`).join('')}</select>`}`
+  $('.primary-sample .sample-name').innerHTML = label(option, false)
+  $('.secondary-sample .sample-name').innerHTML = label(peerIndex, true)
+  if (l.id === 'type') otherDraft.scale = draft.scale
+  peer = simulator($('#peer'), active, conditions, peerIndex, t, otherDraft)
+  sim?.refresh?.()
+}
+function toggleCompare() {
+  dual = !dual
+  peerIndex = option === 0 ? 1 : 0
+  otherDraft = {}
+  updateControls()
+  setupPeer()
+  updateReason()
+  $('[data-act=compare]').focus({ preventScroll: true })
+}
 function simulate() {
   stop?.()
-  const l = labs[active]
-  $('#controls').innerHTML =
-    `<div class="label">${t('对比方案', 'Compare')}</div><div class="seg">${tabs(l.options, option, 'option')}</div>`
-  $('#reason').innerHTML =
-    `<div class="rec">${icon('bolt', 16)} ${t('建议采用', 'Recommended')} · ${t(l.options[conditions])}</div><p>${t(l.reasons[conditions])}</p>${conditions !== option ? `<button class="textbtn" data-act="option" data-i="${conditions}">${t('试试推荐方案', 'Try recommendation')} ${icon('arrow', 16)}</button>` : ''}`
+  peer = null
+  updateControls()
+  updateReason()
   sim = simulator($('#sim'), active, conditions, option, t, draft)
-  stop = sim.stop
+  setupPeer()
+  stop = () => {
+    sim?.stop?.()
+    peer?.stop?.()
+  }
 }
+main.addEventListener('change', (e) => {
+  const side = e.target.dataset.side
+  if (!side) return
+  if (side === 'other') {
+    peerIndex = +e.target.value
+    otherDraft = {}
+    setupPeer()
+  } else {
+    option = +e.target.value
+    simulate()
+  }
+  main.querySelector('select[data-side="' + side + '"]').focus({ preventScroll: true })
+})
+main.addEventListener('railsize', (e) => {
+  if (dual) (e.target.id === 'sim' ? peer : sim)?.sync(e.detail)
+  const next = Number(e.detail >= 140)
+  if (conditions !== next) {
+    conditions = next
+    $('.scenarios').innerHTML = tabs(labs[active].situations, conditions, 'condition')
+    updateReason()
+  }
+})
+
 function openDialog(title, body) {
   modal.innerHTML = `<div class="section-head"><h2 id="dialogtitle">${title}</h2>${closeBtn()}</div>${body}`
   modal.setAttribute('aria-labelledby', 'dialogtitle')
@@ -300,71 +410,158 @@ function skill() {
   )
 }
 function search() {
-  openDialog(
-    t('搜索实验、知识卡与工作实战', 'Search labs, concepts and workshops'),
-    `<input autofocus type="search" id="query" placeholder="${t('搜索实验、概念和工作实战', 'Search labs, concepts and workshops')}" aria-label="${t('搜索', 'Search')}"><div id="results"></div>`,
+  const names = [
+    t('全部', 'All'),
+    t('交互实验', 'Labs'),
+    t('工作工具', 'Tools'),
+    t('知识卡', 'Lessons'),
+  ]
+  const symbols = ['', 'cursor', 'bag', 'read']
+  const entries = []
+  const add = (kind, title, sub, link, words) =>
+    entries.push({
+      kind,
+      title,
+      sub,
+      link,
+      index: [title, sub, ...words].flat(Infinity).join(' ').toLowerCase(),
+    })
+  labs.forEach((l, i) => {
+    add(1, t(l.title), t(labQuestions[l.id]), `href="#lab/${l.id}"`, [
+      l.title,
+      l.desc,
+      l.story,
+      l.source,
+      l.task,
+      l.options,
+      l.situations,
+      labQuestions[l.id],
+      audiences[side(i)],
+      i < 12 ? 'B 端 B端 B2B' : 'C 端 C端 consumer',
+    ])
+  })
+  workCopy.forEach((w, i) =>
+    add(2, t(w[1], w[2]), t(jobs[w[0]]), `href="#work/${w[0]}"`, [
+      w.slice(1, 7),
+      jobs[w[0]],
+      i >= 4 && i < 7 ? 'pptx 幻灯片 汇报 presentation' : '',
+    ]),
   )
-  const q = $('#query')
-  q.focus()
-  q.oninput = () => {
+  labs.forEach((l, i) =>
+    l.cards.forEach((c, j) => {
+      const item = plain[l.id][j]
+      add(
+        3,
+        t(item[0], item[1]),
+        t(c[0]) + ' · ' + t(l.title),
+        `data-act="card" data-i="${i}" data-j="${j}"`,
+        [c, item, l.title],
+      )
+    }),
+  )
+  openDialog(
+    t('搜索', 'Search'),
+    `<div class="lookup">${icon('search', 22)}<input autofocus type="search" id="query" placeholder="${t('搜索实验、工具或设计问题', 'Find a lab, tool or design question')}" aria-label="${t('搜索', 'Search')}" autocomplete="off" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="results"></div>
+ <div class="search-tabs">${names.map((n, i) => `<button data-kind="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div>
+ <div id="results" role="listbox" aria-label="${t('搜索结果', 'Search results')}"></div>
+ <div class="search-foot"><span role="status"></span><div><kbd>↑</kbd><kbd>↓</kbd> ${t('选择', 'Navigate')} <kbd>↵</kbd> ${t('打开', 'Open')} <kbd>esc</kbd> ${t('关闭', 'Close')}</div></div>`,
+  )
+  const q = $('#query'),
+    results = $('#results')
+  let kind = 0,
+    items = [],
+    selected = -1
+  const select = (i, scroll = true) => {
+    if (!items.length) return
+    items[selected]?.setAttribute('aria-selected', 'false')
+    selected = (i + items.length) % items.length
+    const current = items[selected]
+    current.setAttribute('aria-selected', 'true')
+    q.setAttribute('aria-activedescendant', current.id)
+    if (scroll) {
+      const top = current.offsetTop,
+        bottom = top + current.offsetHeight
+      if (top < results.scrollTop) results.scrollTop = top
+      else if (bottom > results.scrollTop + results.clientHeight)
+        results.scrollTop = bottom - results.clientHeight
+    }
+  }
+  const renderResults = () => {
     const term = q.value.trim().toLowerCase()
-    $('#results').innerHTML =
-      workCopy
-        .map((w, i) =>
-          (
-            [...w.slice(1, 7), ...jobs[w[0]]].join(' ') +
-            (i >= 4 && i < 7 ? ' pptx 幻灯片 汇报 presentation' : '')
-          )
-            .toLowerCase()
-            .includes(term)
-            ? `<a href="#work/${w[0]}"><small>WORK ${num(i)}</small>${t(w[1], w[2])}</a>`
-            : '',
-        )
-        .join('') +
-        labs
-          .map(
-            (l, i) =>
-              ([
-                l.title,
-                labQuestions[l.id],
-                i < 12 ? 'B 端 B端 B2B' : 'C 端 C端 consumer',
-                l.desc,
-                l.source,
-                l.story,
-                l.task,
-                audiences[side(i)],
-                ...l.options,
-                ...l.situations,
-              ]
-                .flat()
-                .join(' ')
-                .toLowerCase()
-                .includes(term)
-                ? `<a href="#lab/${l.id}"><small>EXP. ${num(i)}</small>${t(l.title)}</a>`
-                : '') +
-              l.cards
-                .map((c, j) =>
-                  [...c.flat(), ...plain[l.id][j]].join(' ').toLowerCase().includes(term)
-                    ? knowledge(i, j, true)
-                    : '',
-                )
-                .join(''),
-          )
-          .join('') ||
-      `<p>${t('没有匹配项，试试其他关键词。', 'No results. Try another term.')}</p>`
+    const hits = entries.filter(
+      (item) =>
+        (!kind || item.kind === kind) &&
+        term.split(/\s+/).every((word) => item.index.includes(word)),
+    )
+    if (term)
+      hits.sort(
+        (a, b) =>
+          Number(b.title.toLowerCase().includes(term)) -
+          Number(a.title.toLowerCase().includes(term)),
+      )
+    else if (!kind)
+      hits.sort(
+        (a, b) =>
+          Number(/lab\/type"|work\/contrast"|work\/annual"|lab\/undo"/.test(b.link)) -
+          Number(/lab\/type"|work\/contrast"|work\/annual"|lab\/undo"/.test(a.link)),
+      )
+    results.innerHTML =
+      hits
+        .map(({ kind: k, title, sub, link }, i) => {
+          const tag = k === 3 ? 'button' : 'a'
+          return `<${tag} ${link} role="option" id="hit-${i}" aria-selected="false" tabindex="-1" class="find-${k}"><i>${icon(symbols[k], 17)}</i><span><b>${title}</b><small>${sub}</small></span><em>${names[k]}</em>${icon('enter', 15)}</${tag}>`
+        })
+        .join('') ||
+      `<p>${t('没有找到匹配项。试试「车票」「断网」或「年度」。', 'No matches. Try “ticket”, “offline” or “annual”.')}</p>`
+    $('.search-foot span').textContent = t(hits.length + ' 个结果', hits.length + ' results')
+    items = [...results.children].filter((n) => n.id)
+    selected = -1
+    q.removeAttribute('aria-activedescendant')
+    results.scrollTop = 0
+    select(0, false)
   }
-  q.oninput()
+  for (const filter of modal.querySelectorAll('[data-kind]'))
+    filter.onclick = () => {
+      kind = +filter.dataset.kind
+      modal
+        .querySelectorAll('[data-kind]')
+        .forEach((x) => x.setAttribute('aria-pressed', x === filter))
+      q.focus()
+      renderResults()
+    }
+  results.onpointermove = (e) => {
+    const hit = e.target.closest('[role=option]')
+    if (hit && e.pointerType === 'mouse' && items.indexOf(hit) !== selected)
+      select(items.indexOf(hit), false)
+  }
+  q.oninput = renderResults
   q.onkeydown = (e) => {
-    if (e.key === 'Enter' && !e.isComposing) $('#results :is(button,a)')?.click()
+    if (e.isComposing) return
+    if (['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) {
+      e.preventDefault()
+      if (e.key === 'Enter') items[selected]?.click()
+      else select(selected + (e.key === 'ArrowDown' ? 1 : -1))
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      modal.close()
+    }
   }
+  q.focus()
+  renderResults()
 }
 function render(keep = false) {
+  const previous = $('#nav [aria-current]')?.getBoundingClientRect()
   stop?.()
   modal.close()
   main.onclick = main.oninput = null
-  sim = null
+  sim = peer = null
+  if (!keep) {
+    dual = false
+    otherDraft = {}
+  }
   stop = null
-  const [page, id, scenario, variant] = location.hash.slice(1).split('/')
+  const [page, id, scenario, variant, view, size] = location.hash.slice(1).split('/')
   active = page === 'lab' ? labs.findIndex((l) => l.id === id) : -1
   document.documentElement.lang = en ? 'en' : 'zh-CN'
   // Keep #map links on the homepage and #library links in the experiment catalog.
@@ -389,6 +586,14 @@ function render(keep = false) {
       const selected = index(variant, labData.options)
       option = selected < 0 ? conditions : selected
       draft = {}
+      if (view === 'split' || view === 'single') {
+        dual = view === 'split'
+        peerIndex = option === 0 ? 1 : 0
+        if (id === 'type' && Number(size) >= 100 && Number(size) <= 200 && Number(size) % 5 === 0)
+          draft.scale = Number(size)
+        if (dual && id !== 'type' && index(size, labData.options) >= 0 && Number(size) !== option)
+          peerIndex = Number(size)
+      }
     }
     lab(active)
   } else if (page === 'work') {
@@ -414,6 +619,7 @@ function render(keep = false) {
     }
     experiments()
   }
+  if (previous && !keep) revealPage(previous)
   if (!keep) {
     if (page === 'library') $('#library').scrollIntoView()
     else if (page === 'map' && id && /^(tools|[0-3])$/.test(id)) {
@@ -452,6 +658,14 @@ document.addEventListener('click', (e) => {
   if (!el) return
   const i = +el.dataset.i
   switch (el.dataset.act) {
+    case 'jump-work': {
+      const target = $(['.writer', '.result', '.result>.row'][i])
+      if (!target) break
+      target.tabIndex = -1
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: i === 2 ? 'center' : 'start' })
+      break
+    }
     case 'menu':
       menu.setAttribute('aria-expanded', nav.classList.toggle('open'))
       break
@@ -513,9 +727,16 @@ document.addEventListener('click', (e) => {
       zoom = i ? Math.min(1.6, Math.max(0.7, zoom + i * 0.15)) : 1
       scale()
       break
+    case 'compare':
+      toggleCompare()
+      break
     case 'condition':
-      if (i === conditions && i === option) break
-      conditions = option = i
+      if (i === conditions && i === option && labs[active].id !== 'type') break
+      if (labs[active].id === 'type') draft.scale = i ? 150 : 100
+      conditions = i
+      // In split view the same design must stay on each side across scenario changes.
+      if (!dual) option = i
+      otherDraft = {}
       $('.scenarios').innerHTML = tabs(labs[active].situations, i, 'condition')
       simulate()
       $('.scenarios [aria-pressed=true]').focus({ preventScroll: true })
@@ -529,17 +750,32 @@ document.addEventListener('click', (e) => {
       break
     case 'reset':
       draft = {}
+      otherDraft = {}
       simulate()
+      toast(t('已重置当前练习', 'Exercise reset'))
+      $('[data-act=reset]').focus({ preventScroll: true })
       break
-    case 'clear':
-      for (const n of range()) for (let j = 0; j < 3; j++) delete checks[n + '-' + j]
+    case 'clear': {
+      const previous = Object.keys(checks).filter(
+        (key) => checks[key] && range().includes(Number(key.split('-')[0])),
+      )
+      if (!previous.length) break
+      previous.forEach((key) => delete checks[key])
       save('checks', checks)
       checklist()
+      toast(t('已重置 ' + previous.length + ' 项', previous.length + ' checks cleared'), () => {
+        previous.forEach((key) => (checks[key] = true))
+        save('checks', checks)
+        if ($('#scope')) checklist()
+      })
       break
+    }
     case 'share': {
       const url = new URL(location.href)
       url.search = en ? '?lang=en' : '?lang=zh'
       url.hash = `lab/${labs[active].id}/${conditions}/${option}`
+      if (dual || draft.scale != null)
+        url.hash += '/' + (dual ? 'split' : 'single') + '/' + (draft.scale ?? peerIndex)
       copy(url.href)
       break
     }
@@ -578,12 +814,14 @@ document.addEventListener('click', (e) => {
 addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
-    search()
+    if (modal.open && $('#query')) modal.close()
+    else search()
   }
   if (e.key === 'Escape' && !modal.open) {
     $('nav').classList.remove('open')
     $('[data-act=menu]').setAttribute('aria-expanded', 'false')
-    sim?.escape?.()
+    if ($('#peer')?.contains(document.activeElement)) peer?.escape?.()
+    else sim?.escape?.()
   }
 })
 addEventListener('resize', scale)
@@ -593,14 +831,51 @@ render()
 // The preview uses the same initial receipt and business rules as lab/import.
 function preview(index) {
   const batch = index === 1
-  const options = [['独立商品','Individual items'],['整批调价','Batch pricing']]
+  const options = [
+    ['独立商品', 'Individual items'],
+    ['整批调价', 'Batch pricing'],
+  ]
   $('.import-preview').innerHTML =
-    '<div class="receipt-head"><strong>'+t('批量导入','Bulk import')+'</strong><span>'+icon('layers',16)+ (batch?'prices.csv':'products.csv')+'</span></div>'+
-    '<div class="preview-switch">'+tabs(options,index,'preview')+'</div>'+
-    '<div class="preview-data" aria-live="polite">'+
-    '<div>'+t('已生效','Active')+'<div><output>'+(batch?0:983)+'</output> / 1,000</div></div>'+
-    '<div class="preview-counts"><div>'+t('校验通过','Valid')+'<b>983</b></div><div>'+t('缺商品编号','Missing ID')+'<b>17</b></div></div></div>'+
-    '<div class="preview-track"><i style="width:'+(batch?0:98.3)+'%"></i></div>'+
-    '<p>'+ (batch?t('同一批价格需要同时生效，修好 17 条后整批提交。','Prices must change together. Fix 17 IDs, then submit all rows.'):t('每条资料独立生效，只需修正并重试剩下的 17 条。','Each item is independent. Fix and retry just the 17 missing IDs.'))+'</p>'+
-    '<a href="#lab/import/'+index+'/'+index+'">'+t('试试修复这批数据','Try fixing the rows')+icon('arrow',17)+'</a>'
+    '<div class="receipt-head"><strong>' +
+    t('批量导入', 'Bulk import') +
+    '</strong><span>' +
+    icon('layers', 16) +
+    (batch ? 'prices.csv' : 'products.csv') +
+    '</span></div>' +
+    '<div class="preview-switch">' +
+    tabs(options, index, 'preview') +
+    '</div>' +
+    '<div class="preview-data" aria-live="polite">' +
+    '<div>' +
+    t('已生效', 'Active') +
+    '<div><output>' +
+    (batch ? 0 : 983) +
+    '</output> / 1,000</div></div>' +
+    '<div class="preview-counts"><div>' +
+    t('校验通过', 'Valid') +
+    '<b>983</b></div><div>' +
+    t('缺商品编号', 'Missing ID') +
+    '<b>17</b></div></div></div>' +
+    '<div class="preview-track"><i style="width:' +
+    (batch ? 0 : 98.3) +
+    '%"></i></div>' +
+    '<p>' +
+    (batch
+      ? t(
+          '同一批价格需要同时生效，修好 17 条后整批提交。',
+          'Prices must change together. Fix 17 IDs, then submit all rows.',
+        )
+      : t(
+          '每条资料独立生效，只需修正并重试剩下的 17 条。',
+          'Each item is independent. Fix and retry just the 17 missing IDs.',
+        )) +
+    '</p>' +
+    '<a href="#lab/import/' +
+    index +
+    '/' +
+    index +
+    '">' +
+    t('试试修复这批数据', 'Try fixing the rows') +
+    icon('arrow', 17) +
+    '</a>'
 }

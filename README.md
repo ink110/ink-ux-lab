@@ -29,7 +29,17 @@
 
 **New here?** [Try the ticket example](https://ink110.github.io/ink-ux-lab/?lang=en) and see why a line break matters. Explore 24 experiments, 48 short lessons, 20 work tools and a 72-question checklist.
 
+## 两种设计，放在一起试
+
+[把两张车票的字号调到 160%](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0/split/160)。拖动任一滑块，两边会同时变化。先找出检票口，再试试把字放到最大。哪张票需要你多点一次？
+
+[![同样的字号，左边只显示一行，右边允许车票随文字增高](assets/compare-type.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0/split/160)
+
+24 个实验都能点「对比方案」。电脑上左右比较，手机上上下查看。试试[跨页全选](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/selection/0/0/split/1)，在两边勾选同一页再翻页，看看各自还选中了几条订单。用右上角的链接按钮分享当前场景、方案和车票字号，链接里不会带上你填写的表单内容。
+
 ## 今天要交付什么？
+
+手机上可以随时点「编辑」「预览」「导出」跳到对应位置，已经填好的内容会保留。
 
 **评审通过后，开发问“提交超时怎么办？”** 打开 [异常状态清单](https://ink110.github.io/ink-ux-lab/#work/states)，选中「编辑与提交」。把超时后的查单与重试规则改成项目约定，核验后勾选，再把 CSV 交给研发和测试。
 
@@ -110,7 +120,7 @@
 | [23 会员权益](https://ink110.github.io/ink-ux-lab/#lab/membership) | 增减使用次数，计算省下的净额 | Gross or net savings? |
 | [24 上门服务](https://ink110.github.io/ink-ux-lab/#lab/services) | 分别为漏水抢修和周末安装选人 | Availability or rating? |
 
-**评审时**可以打开 [48 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)，按实验筛选 [72 个检查项](https://ink110.github.io/ink-ux-lab/#checklist)，复制到团队文档，或下载带勾选进度的 Markdown 文件。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。
+**评审时**可以打开 [48 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0)，按实验筛选 [72 个检查项](https://ink110.github.io/ink-ux-lab/#checklist)，复制到团队文档，或下载带勾选进度的 Markdown 文件。按 <kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> 搜索中英文关键词。可以按实验、工具、知识卡筛选，用 ↑ ↓ 选择，按回车打开。误点重置后，点提示里的「撤销」恢复勾选。
 
 **In English** · [Try the import lab](https://ink110.github.io/ink-ux-lab/?lang=en#lab/import) with independent items and a coordinated price release. Observe the difference between *validated* and *active*, then switch to the competing design. Each lab links to two concepts, an outcome to measure and a reusable review checklist.
 
@@ -132,6 +142,10 @@ For Codex, copy the skill directory to `.agents/skills/ink-ux-review/` in the ta
 
 实验由 Ink UX Lab 原创编写，案例线索和方法参考标明了相关读物。知识卡附有公开延伸阅读，覆盖 [PatternFly](https://www.patternfly.org/patterns/bulk-selection/)、[GOV.UK](https://design-system.service.gov.uk/patterns/question-pages/)、[WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)、[Ant Design](https://ant.design/docs/spec/data-list/) 和 [NN/g](https://www.nngroup.com/articles/user-control-and-freedom/)。具体方案取决于实验设定。
 
+### 界面与交互参考
+
+实验操作区参考了 [shadcn/ui Playground](https://ui.shadcn.com/examples/playground) 的布局，方案切换和分屏参考了 [Motion 的布局过渡](https://motion.dev/docs/layout-animations)，键盘操作参考了 [Radix Tabs](https://www.radix-ui.com/primitives/docs/components/tabs) 和 [cmdk](https://github.com/pacocoursey/cmdk)。动效使用浏览器原生能力实现，遵循系统的「减少动态效果」设置。
+
 ## 本地运行与验证
 
 纯静态 HTML、CSS 和 JavaScript。无需构建、账号或 API Key。
@@ -152,6 +166,7 @@ python3 -m venv .venv
 .venv/bin/python tests/workshops.py
 .venv/bin/python tests/tools.py
 .venv/bin/python tests/progress.py
+.venv/bin/python tests/studio.py
 ```
 
 [guide.js](guide.js) 和 [plain-cards.js](plain-cards.js) 提供新手导览和日常例子，[content.js](content.js) 和 [cases.js](cases.js) 保存双语实验与知识卡，[experiments.js](experiments.js) 和 [scenarios.js](scenarios.js) 负责模拟操作，[work.js](work.js) 和 [tools.js](tools.js) 组织实战工具，[tool-content.js](tool-content.js) 提供新增练习与方法说明，[previews.js](previews.js) 用每个练习的示例数据绘制界面预览。欢迎在 [Issues](https://github.com/ink110/ink-ux-lab/issues) 提交让你改变设计判断的业务条件，请使用虚构数据。

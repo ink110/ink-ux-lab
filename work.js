@@ -1,8 +1,8 @@
-import { poster } from './previews.js?v=33'
+import { poster } from './previews.js?v=4'
 import { progressFile } from './progress-file.js'
-import { labs } from './content.js?v=2'
+import { labs } from './content.js?v=4'
 import { workCopy, outlines, guides } from './work-content.js?v=3'
-import { icon, colors } from './art.js?v=3'
+import { icon, colors } from './art.js?v=4'
 const esc = (s) =>
   String(s)
     .replaceAll('&', '&amp;')
@@ -287,7 +287,7 @@ export function showWork(main, id, t, copy, toast) {
     main.innerHTML = `<section class="page wrap workshop"><div class="trail"><a href="#work">${icon('back')}${t('全部工作实战', 'All workshops')}</a></div>
  <div class="pagehead">${cssTitle(index, title)}<h1>${tr(w, 3)}</h1><p>${tr(w, 5)}</p></div>
  <details class="method" ${open ? 'open' : ''}><summary>${t('怎么做 · 三步练习', 'How to do it · Three steps')}</summary><ol>${guide.steps.map((step) => `<li>${t(step)}</li>`).join('')}</ol><a class="textbtn" href="#lab/${guide.lab}">${t('配套实验', 'Try the lab')} · ${t(practice.title)} ${icon('arrow', 15)}</a></details>
- <div class="workgrid"><div class="panel writer"><div class="srow"><h3>${deck ? t('逐页编写', 'Slide editor') : t('填入材料', 'Inputs')}</h3>
+ <div class="workgrid"><div class="work-jumps" role="group" aria-label="${t('工作区导航','Workshop navigation')}"><button data-act="jump-work" data-i="0" aria-current="location">${icon('list',16)}${t('编辑','Edit')}</button><button data-act="jump-work" data-i="1">${icon('read',16)}${t('预览','Preview')}</button><button data-act="jump-work" data-i="2">${icon('download',16)}${t('导出','Export')}</button></div><div class="panel writer" tabindex="-1"><div class="srow"><h3>${deck ? t('逐页编写', 'Slide editor') : t('填入材料', 'Inputs')}</h3>
  <button class="textbtn" data-cmd="example">${d.example ? (drafts.has(key + 'draft') ? t('回到草稿', 'Resume draft') : t('从空白开始', 'Start blank')) : t('查看示例', 'View example')} ${icon('arrow', 15)}</button></div>
  <div class="srow"><div class="hint" id="kind">${note()}</div><button class="textbtn jump" data-cmd="preview">${t('预览 ↓', 'Preview ↓')}</button></div>
  ${id === 'critique' && mobile ? `<div id="visual"></div>` : ''}${editor()}</div>
@@ -697,7 +697,7 @@ async function exportSlides(title, deck, values, example, id, t, tr, images = []
 }
 
 import { groupsAtWork } from './tool-content.js'
-import { openKit } from './tools.js'
+import { openKit } from './tools.js?v=4'
 let group = 0
 function catalogue(main, t, tr) {
   main.innerHTML = `<section class="page wrap work"><div class="pagehead"><div class="eyebrow"><i></i>UX AT WORK</div><h1>${t('工作实战', 'Workshops')} <sup>20</sup></h1><p>${t('先试用示例，再换成自己的材料。做完直接导出，没做完可保存进度。', 'Start with an example, add your own material and export a working document.')}</p></div>

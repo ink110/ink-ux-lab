@@ -994,7 +994,7 @@ dialog input {
 .shelltop button:hover {
   color: var(--blue);
 }
-#sim {
+:is(#sim, #peer) {
   position: relative;
   min-height: 274px;
   display: flex;
@@ -1005,53 +1005,53 @@ dialog input {
   justify-content: center;
   overflow-wrap: anywhere;
 }
-#sim h3 {
+:is(#sim, #peer) h3 {
   font-size: 17px;
 }
-#sim table {
+:is(#sim, #peer) table {
   border-collapse: collapse;
   width: 100%;
   text-align: left;
   white-space: nowrap;
   font-size: 13px;
 }
-#sim td,
-#sim th {
+:is(#sim, #peer) td,
+:is(#sim, #peer) th {
   padding: 7px 9px;
   border-bottom: 1px solid var(--line);
   height: 36px;
 }
-#sim th {
+:is(#sim, #peer) th {
   color: #535c75;
   background: var(--soft);
   font-weight: 550;
 }
-#sim tbody tr:has(:checked) {
+:is(#sim, #peer) tbody tr:has(:checked) {
   background: #f3f6ff;
 }
-#sim input[type='checkbox'] {
+:is(#sim, #peer) input[type='checkbox'] {
   display: block;
   width: 16px;
   height: 16px;
 }
-#sim label {
+:is(#sim, #peer) label {
   font-weight: 510;
 }
-#sim input:not([type='checkbox']) {
+:is(#sim, #peer) input:not([type='checkbox']) {
   margin-top: 5px;
   width: 100%;
 }
-#sim input[aria-invalid='true'] {
+:is(#sim, #peer) input[aria-invalid='true'] {
   border-color: #e84f28;
 }
-#sim strong {
+:is(#sim, #peer) strong {
   font-size: 13px;
   color: var(--blue);
 }
-#sim .prior {
+:is(#sim, #peer) .prior {
   color: var(--muted);
 }
-#sim > .sbtn {
+:is(#sim, #peer) > .sbtn {
   align-self: flex-end;
 }
 .srow {
@@ -1402,7 +1402,7 @@ dialog input {
   .sbtn {
     padding: 7px 8px;
   }
-  #sim {
+  :is(#sim, #peer) {
     padding: 16px;
   }
   .notes {
@@ -1719,13 +1719,13 @@ dialog input {
   .sandbox {
     padding: 10px;
   }
-  #sim {
+  :is(#sim, #peer) {
     font-size: 13px;
     padding: 13px;
     gap: 12px;
   }
-  #sim th,
-  #sim td {
+  :is(#sim, #peer) th,
+  :is(#sim, #peer) td {
     padding: 6px 4px;
     font-size: 12px;
   }
@@ -1846,7 +1846,7 @@ dialog input {
 .detail .workbench {
   align-items: stretch;
 }
-#sim {
+:is(#sim, #peer) {
   animation: enter 0.22s;
 }
 @media (max-width: 1040px) {
@@ -1883,7 +1883,7 @@ dialog input {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #sim {
+  :is(#sim, #peer) {
     animation: none;
   }
 }
@@ -2027,7 +2027,7 @@ nav {
   width: 100%;
   height: auto;
 }
-#sim:has(.city) {
+:is(#sim, #peer):has(.city) {
   padding: 16px;
 }
 .city {
@@ -2123,23 +2123,10 @@ nav {
 .pin.selected {
   box-shadow: 0 0 0 3px #f58b24;
 }
-#sim .place {
+:is(#sim, #peer) .place {
   flex: 1;
   width: 55%;
   margin: 0;
-}
-.typecard {
-  padding: 20px;
-  border: 1px solid #bccdfc;
-  background: #f2f6ff;
-  border-radius: 12px;
-  line-height: 1.55;
-  min-width: 0;
-}
-.typecard:not(.flow) div {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
 }
 .messages,
 .feed {
@@ -2251,11 +2238,11 @@ nav {
 .uses i.over {
   background: repeating-linear-gradient(45deg, #fce8cd 0 4px, #ef9942 4px 7px);
 }
-#sim textarea {
+:is(#sim, #peer) textarea {
   width: 100%;
   resize: vertical;
 }
-#sim .project h3 + .sbtn {
+:is(#sim, #peer) .project h3 + .sbtn {
   margin-top: 14px;
 }
 /* Workshops */
@@ -2648,7 +2635,7 @@ nav {
   .choices {
     grid-template-columns: 1fr 1fr;
   }
-  #hits .choices {
+  .hits .choices {
     grid-template-columns: 1fr;
   }
   .intro p {

@@ -1,7 +1,7 @@
 import { progressFile, restoreKit } from './progress-file.js'
-import { icon } from './art.js?v=3'
+import { icon } from './art.js?v=4'
 import { esc } from './sim-ui.js'
-import { labs } from './content.js?v=2'
+import { labs } from './content.js?v=4'
 import { planning } from './planning.js'
 import { delivery } from './delivery.js'
 import { visual } from './visual.js'
@@ -119,7 +119,7 @@ export function openKit(main, w, index, guide, translate, copy, toast) {
   main.innerHTML = `<section class="page wrap workshop kit" data-tool="${id}"><div class="trail"><a href="#work">${icon('back')}${t('全部工作实战', 'All workshops')}</a></div>
  <div class="pagehead"><div class="eyebrow"><i></i>WORK ${num(index)} · ${title}</div><h1>${t(w[3], w[4])}</h1><p>${t(w[5], w[6])}</p></div>
  <details class="method"><summary>${t('怎么做 · 三步练习', 'How to do it · Three steps')}</summary><ol>${guide.steps.map((s) => `<li>${t(s)}</li>`).join('')}</ol><a class="textbtn" href="#lab/${lab.id}">${t('配套实验', 'Related lab')} · ${t(lab.title)} ${icon('arrow', 15)}</a></details>
- <div class="workgrid"><div class="panel writer"><div class="srow"><h3>${t('工作台', 'Workspace')}</h3>${button('switch', '', 'textbtn')}</div><div class="srow"><div class="hint" id="mode"></div>${button('preview', t('预览 ↓', 'Preview ↓'), 'textbtn jump')}</div><div class="inputs"></div></div>
+ <div class="workgrid"><div class="work-jumps" role="group" aria-label="${t('工作区导航','Workshop navigation')}"><button data-act="jump-work" data-i="0" aria-current="location">${icon('list',16)}${t('编辑','Edit')}</button><button data-act="jump-work" data-i="1">${icon('read',16)}${t('预览','Preview')}</button><button data-act="jump-work" data-i="2">${icon('download',16)}${t('导出','Export')}</button></div><div class="panel writer" tabindex="-1"><div class="srow"><h3>${t('工作台', 'Workspace')}</h3>${button('switch', '', 'textbtn')}</div><div class="srow"><div class="hint" id="mode"></div>${button('preview', t('预览 ↓', 'Preview ↓'), 'textbtn jump')}</div><div class="inputs"></div></div>
  <div class="panel result" tabindex="-1"><div class="srow"><h3>${t('实时结果', 'Live output')}</h3><small>INK / ${num(index)}</small>${button('top', t('编辑 ↑', 'Edit ↑'), 'textbtn jump')}</div><div id="live"></div>
  <div class="row deliver">${button('copy', icon('copy', 15) + t('复制', 'Copy'), 'btn') + button('md', icon('download', 15) + 'Markdown', 'btn' + (guide.format === 'MD' ? ' blue' : '')) + (guide.format === 'MD' ? '' : button('extra', icon('download', 15) + guide.format, 'btn blue'))}</div>
  ${hint(t('方法参考', 'Reading') + ' · ' + t(w[7], w[8]))}</div></div>

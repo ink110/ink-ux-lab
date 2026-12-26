@@ -1,8 +1,9 @@
-import { icon } from './art.js?v=3'
+import { ticketLab } from './rail.js?v=4'
+import { icon } from './art.js?v=4'
 
 import { esc, btn, info, row, heading, table, fn } from './sim-ui.js'
-import { scenarios } from './scenarios.js?v=31'
-import { labs } from './content.js?v=2'
+import { scenarios } from './scenarios.js?v=4'
+import { labs } from './content.js?v=4'
 const ord = (i) => `#IN-${1852 + i}`
 const amount = (i) => `¥${[256, 896, 258, 120, 859, 650, 480, 620, 760, 228, 121, 699][i]}`
 function selection(t, c, o) {
@@ -426,12 +427,28 @@ function undo(t, c, o) {
 }
 
 export function simulator(el, id, context, option, t, draft) {
+  if (labs[id].id === 'type') return ticketLab(el, context, option, t, draft)
   const state = { selection, forms, surfaces, filters, import: batch, undo, ...scenarios }[
     labs[id].id
   ](t, context, option, () => draw(), draft)
   function draw(key) {
     const focusKey = el.contains(document.activeElement) ? document.activeElement.dataset.do : null
+    const previous = el.querySelector('.receipt')?.textContent
     el.innerHTML = state.draw()
+    const notice = el.querySelector('.receipt')
+    if (
+      key &&
+      notice &&
+      notice.textContent !== previous &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      notice.animate(
+        [
+          { opacity: 0.55, transform: 'translateY(4px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 205 },
+      )
     if (focusKey) el.querySelector('[data-do="' + focusKey + '"]')?.focus({ preventScroll: true })
     state.after?.(el, key)
   }
