@@ -1,5 +1,5 @@
 import { icon } from './art.js?v=4'
-import { labs } from './content.js?v=5'
+import { labs } from './content.js?v=6'
 import { labQuestions } from './plain-cards.js?v=5'
 import { esc } from './sim-ui.js'
 

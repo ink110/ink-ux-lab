@@ -1,10 +1,10 @@
 import { brand, greet } from './brand.js?v=10'
 import { watchVersion } from './updates.js?v=6'
-import { scopeTrigger, chooseReview } from './review-scope.js?v=6'
+import { scopeTrigger, chooseReview } from './review-scope.js?v=7'
 import { picker } from './picker.js?v=7'
 import { revealPage } from './motion.js?v=7'
 import { poster } from './previews.js?v=7'
-import { showWork, synonyms } from './work.js?v=7'
+import { showWork, synonyms } from './work.js?v=8'
 import { workCopy, guides } from './work-content.js?v=3'
 import { plain, labQuestions } from './plain-cards.js?v=5'
 import {
@@ -14,7 +14,7 @@ import {
   toolGuide,
   trackNames as tracks,
   trackIntro,
-} from './guide.js?v=5'
+} from './guide.js?v=6'
 const audiences = [
   ['全部', 'All'],
   ['办公软件', 'Work apps'],
@@ -25,9 +25,9 @@ const routes = ['all', 'b2b', 'consumer', 'psychology', 'saved']
 const side = (i) => labs[i].audience || (i < 12 ? 1 : 2)
 let audience = 0,
   mapIndex = 0
-import { labs, groups } from './content.js?v=5'
+import { labs, groups } from './content.js?v=6'
 import { icon, colors } from './art.js?v=4'
-import { simulator } from './experiments.js?v=5'
+import { simulator } from './experiments.js?v=6'
 
 const $ = (s) => document.querySelector(s)
 const main = $('main'),
@@ -136,8 +136,8 @@ function experiments() {
   main.innerHTML = `<section class="hero"><div class="wrap">
  <div class="intro"><div class="eyebrow"><i></i> INTERACTIVE UX LAB</div>
  <h1>${t('设计决策<span>实验室</span>', 'UX Decision <span>Lab</span>')}</h1>
- <p>${t('选一个场景，亲手试试两种设计。<br>从填写表格到预订酒店，看哪种做法更方便。', 'Pick a task and try two designs. From filling out a form to booking a hotel, see which one is easier.')}</p>
- <div class="row"><a class="btn blue" href="#lab/undo">${t('试试删除与撤销', 'Try undo')} ${icon('arrow', 19)}</a><a class="btn" href="#library/all">${icon('layers')}${t('全部 30 个实验', 'All 30 labs')}</a></div></div>
+ <p>${t('1,000 条商品资料中，17 条缺编号。<br>切换业务规则，看看剩下 983 条能不能先上线。', '17 out of 1,000 products are missing IDs. Change the business rule and see whether the other 983 can go live.')}</p>
+ <div class="row"><a class="btn blue" data-open-import href="#lab/import">${t('试试批量导入', 'Try bulk import')} ${icon('arrow', 19)}</a><a class="btn" href="#library/all">${icon('layers')}${t('全部 30 个实验', 'All 30 labs')}</a></div></div>
  <section class="import-preview" aria-label="${t('批量导入预览', 'Import preview')}"></section>
  </div></section><section class="wrap library" id="library"></section>`
   preview(0)
@@ -187,6 +187,7 @@ function home() {
  <p>${t('挑一个熟悉的话题。点彩色标题，亲手做实验。点下面的小问题，用一个例子读懂原因。', 'Choose a topic. Open a colored heading to try an experiment or select a question below it for a short explanation.')}</p>
  <div id="topic-panel"></div></section>
  ${toolGuide(t)}`
+  preview(0)
   initTicket(main, t)
   mapTree()
 }
@@ -349,6 +350,16 @@ function updateReason() {
   const l = labs[active]
   $('#reason').innerHTML =
     `<div class="rec">${icon('bolt', 16)}${t('建议采用', 'Recommended')} · ${t(l.options[conditions])}</div><p>${t(l.reasons[conditions])}</p>${conditions !== option && !dual ? `<button class="textbtn" data-act="option" data-i="${conditions}">${t('试试推荐方案', 'Try recommendation')} ${icon('arrow', 16)}</button>` : ''}`
+  if (l.id === 'import' && !dual && conditions === option) {
+    const next = 1 - conditions
+    const label = next
+      ? t('换成整批调价，重新模拟', 'Run with batch pricing')
+      : t('换成独立商品，重新模拟', 'Run with individual items')
+    $('#reason').insertAdjacentHTML(
+      'beforeend',
+      `<button class="textbtn" data-act="contrast-import" data-i="${next}">${label} ${icon('arrow', 16)}</button>`,
+    )
+  }
 }
 function updateControls() {
   const l = labs[active]
@@ -637,7 +648,7 @@ function render(keep = false) {
       ? page
       : 'home'
   const titles = {
-    home: t('学会让 App 和网站更好用', 'Make apps and websites easier to use'),
+    home: t('设计评审有分歧？动手试一遍。', 'Design debate? Try both ways.'),
     labs: active >= 0 ? t(labs[active].title) : t('交互实验', 'Labs'),
     checklist: t('评审清单', 'Checklist'),
     work: t('工作实战', 'Workshops'),
@@ -800,6 +811,7 @@ document.addEventListener('click', (e) => {
     case 'compare':
       toggleCompare()
       break
+    case 'contrast-import':
     case 'condition':
       if (i === conditions && i === option && labs[active].id !== 'type') break
       if (labs[active].id === 'type') draft.scale = i ? 150 : 100
@@ -809,7 +821,11 @@ document.addEventListener('click', (e) => {
       otherDraft = {}
       $('.scenarios').innerHTML = tabs(labs[active].situations, i, 'condition')
       simulate()
-      $('.scenarios [aria-pressed=true]').focus({ preventScroll: true })
+      if (el.dataset.act === 'contrast-import') {
+        $('#sim [data-do=step]').click()
+        $('[data-act=contrast-import]').focus({ preventScroll: true })
+        $('#sim .figures').scrollIntoView({ block: 'nearest' })
+      } else $('.scenarios [aria-pressed=true]').focus({ preventScroll: true })
       break
     case 'option':
       if (option !== i) {
@@ -905,13 +921,14 @@ render()
 // The preview uses the same initial receipt and business rules as lab/import.
 function preview(index) {
   const batch = index === 1
+  $('[data-open-import]').href = batch ? '#lab/import/1/1' : '#lab/import'
   const options = [
     ['独立商品', 'Individual items'],
     ['整批调价', 'Batch pricing'],
   ]
   $('.import-preview').innerHTML =
     '<div class="receipt-head"><strong>' +
-    t('批量导入', 'Bulk import') +
+    t('批量导入 · 模拟结果', 'Bulk import · Simulation') +
     '</strong><span>' +
     icon('layers', 16) +
     (batch ? 'prices.csv' : 'products.csv') +
@@ -944,12 +961,8 @@ function preview(index) {
           'Each item is independent. Fix and retry just the 17 missing IDs.',
         )) +
     '</p>' +
-    '<a href="#lab/import/' +
-    index +
-    '/' +
-    index +
-    '">' +
-    t('试试修复这批数据', 'Try fixing the rows') +
+    '<a href="#checklist/import">' +
+    t('查看这道题的评审清单', 'View review checklist') +
     icon('arrow', 17) +
     '</a>'
 }

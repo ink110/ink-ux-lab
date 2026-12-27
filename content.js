@@ -273,14 +273,14 @@ export const labs = [
   {
     id: 'import',
     group: 3,
-    title: ['导入失败，该重来多少？', 'How much should you retry?'],
+    title: ['17 条出错，剩下 983 条能先上线吗？', '17 rows fail. Can the other 983 go live?'],
     desc: [
       '1,000 条记录中有 17 条出错，其余数据该不该生效？',
       '17 of 1,000 rows fail. Should the rest go live?',
     ],
     task: [
-      '模拟导入一批数据，查看第一轮回执。修复错误后再次提交，核对最终生效条数。',
-      'Import a batch, inspect the receipt, fix the errors and retry. Check the final active count.',
+      '点「模拟导入」，看 1,000 条中有多少通过校验、多少实际生效。换个场景再试一次。',
+      'Run the import. Compare validated and active rows out of 1,000, then try the other scenario.',
     ],
     situations: [
       ['独立商品资料', 'Independent items'],
@@ -325,12 +325,12 @@ export const labs = [
       ],
     ],
     check: [
-      '部分失败时是否说明哪些数据仍未生效，以及下一步要做什么？',
-      'Does a partial failure show what is still inactive and what to do next?',
+      '这些记录能独立生效吗？必须同时生效时，有一条出错会不会挡住整批发布？',
+      'Can rows go live independently? If they must launch together, does a single error block the release?',
     ],
     metric: [
-      '记录从第一份失败回执到全部生效的时间，并核对漏写和重复记录数。',
-      'Time recovery from the first failed receipt to full publication. Check missing and duplicate rows.',
+      '这里只模拟业务规则。请让真实用户修复一批出错的数据，记录耗时，核对遗漏和重复写入的条数。',
+      'This simulation illustrates a rule. Time real users fixing a failed import and check for missing or duplicate rows.',
     ],
     ref: [
       'GOV.UK · Error summary',

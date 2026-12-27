@@ -14,7 +14,7 @@ import { icon } from './art.js?v=4'
 
 import { esc, btn, info, row, heading, table, fn } from './sim-ui.js'
 import { scenarios } from './scenarios.js?v=5'
-import { labs } from './content.js?v=5'
+import { labs } from './content.js?v=6'
 const ord = (i) => `#IN-${1852 + i}`
 const amount = (i) => `¥${[256, 896, 258, 120, 859, 650, 480, 620, 760, 228, 121, 699][i]}`
 function selection(t, c, o) {
@@ -391,14 +391,19 @@ function batch(t, c, o) {
         ) +
         progress([t('校验', 'Check'), t('修复', 'Repair'), t('发布', 'Publish')], phase) +
         `<div class="track" style="background:${phase ? '#ffad85' : '#e7edfa'}"><div style="width:${passed / 10}%"></div></div>
- <div class="figures">${[t('记录总数', 'Rows'), t('校验通过', 'Validated'), t('实际生效', 'Active')].map((a, i) => `<div>${a}<b>${[1000, passed, active][i].toLocaleString('en-US')}</b></div>`).join('')}</div>` +
+ <div class="figures" aria-live="polite" aria-atomic="true">${[t('记录总数', 'Rows'), t('校验通过', 'Validated'), t('实际生效', 'Active')].map((a, i) => `<div>${a}<b>${[1000, passed, active][i].toLocaleString('en-US')}</b></div>`).join('')}</div>` +
         info(
           [
-            t('模拟文件中有 17 条缺少必填字段。', '17 rows have missing fields.'),
-            t(
-              '可从商品库逐条补齐编号，也可批量匹配。补齐后需重新提交。',
-              'Match IDs individually or in bulk. Resubmit after matching.',
-            ),
+            t('模拟数据里有 17 条缺少商品编号。', '17 rows are missing product IDs.'),
+            o
+              ? t(
+                  '983 条通过校验，整批 0 条生效。补齐 17 个编号再提交。',
+                  '983 valid, 0 live. Fill the 17 missing IDs and submit the entire batch.',
+                )
+              : t(
+                  '983 条已生效。补齐并重试剩下的 17 条。',
+                  '983 rows are live. Fix and retry the remaining 17.',
+                ),
             t('编号已补齐，等待再次提交。', 'IDs corrected. Ready to resubmit.'),
             t('全部生效，无重复记录。', 'All rows active. No duplicates.'),
           ][phase],

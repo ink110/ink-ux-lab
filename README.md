@@ -1,41 +1,34 @@
-[![Ink UX Lab · 设计决策实验室，试试车票排版](.github/cover.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0)
+# Ink UX Lab · 设计决策实验室
 
-<h1 align="center">Ink UX Lab · 设计决策实验室</h1>
+**同事说「一条出错就该整批退回」，你想让正确的数据先上线。评审时怎么选？**
 
-<p align="center"><strong>把说不清的设计分歧变成可操作的对照实验。</strong></p>
-<p align="center">Compare two UX decisions side by side, understand the principle, and export ready-to-share deliverables.</p>
-<p align="center">
-  <a href="https://ink110.github.io/ink-ux-lab/?lang=zh"><b>中文体验 ↗</b></a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink-ux-lab/?lang=en"><b>English</b></a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink-ux-lab/?lang=zh#labs"><b>30 个实验</b></a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink-ux-lab/#work"><b>20 个工具</b></a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink-ux-lab/#checklist">评审清单</a> &nbsp;·&nbsp;
-  <a href="skills/ink-ux-review/SKILL.md">AI Skill</a> &nbsp;·&nbsp;
-  <a href="https://ink110.github.io/ink110/">全部作品</a>
-</p>
+[**试试批量导入 →**](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/import)　[直接看这道题的评审清单](https://ink110.github.io/ink-ux-lab/?lang=zh#checklist/import)　[English](https://ink110.github.io/ink-ux-lab/?lang=en#lab/import)
 
-面向 UI/UX 设计师与产品经理，收录 **30 个交互实验**（B 端 / C 端 / 设计心理学）、**60 张知识卡**、**20 个交付工具**和 **90 个检查项**。帮你快速验证方案取舍、减少评审拉扯，并导出问题单、CSV、PNG 或可编辑 PPTX。
+设计师和产品经理可以用同一批模拟数据，亲手比较两种做法，再把需要确认的问题带回评审。免登录，无需上传文件。
 
-`免登录` · `无需 API Key` · `数据仅存本地` · `支持中英文` · `Codex Skill`
+[![Ink UX Lab 首页。批量导入 1,000 条商品资料，17 条缺编号。切换业务场景，对比实际生效条数。](assets/guide.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/import)
 
-## 快速开始
+## 1,000 条里错了 17 条，剩下 983 条能先上线吗？
+
+在[实验里](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/import)点「模拟导入」，再点「换成整批调价，重新模拟」。两次都有 **983 条通过校验**，看「实际生效」这一栏。
+
+- **独立商品资料 → 983 条生效。** 每件商品可以单独更新，运营只需补齐并重试剩下 17 条。
+- **整批统一调价 → 0 条生效。** 所有商品约好同一刻换价。让 983 条先上，会让新旧价格同时出现。
+
+> 假如这 17 条明天才能修好，今天先发布其余 983 条，会破坏哪条业务规则？
+
+[打开这 3 个评审问题](https://ink110.github.io/ink-ux-lab/?lang=zh#checklist/import)，和同事核对生效条件、结果提示和重试风险，再导出 Markdown。数字来自教学模拟。要判断哪种操作更省时，还需要让真实用户试一遍。
+
+## 还有哪些问题能拿来试？
 
 | 你想解决什么问题？ | 直接入口 | 拿到什么 |
 | --- | --- | --- |
-| 对齐方案分歧 | [30 个交互实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs) | 同屏对比两种做法，复制链接复现场景 |
+| 比较两种方案 | [30 个交互实验](https://ink110.github.io/ink-ux-lab/?lang=zh#labs) | 同屏对比两种做法，复制链接复现场景 |
 | 找设计依据 | [60 张知识卡](https://ink110.github.io/ink-ux-lab/?lang=zh#map/0) | 生活案例 + 原理卡片与延伸阅读 |
 | 完成手头交付 | [20 个工作工具](https://ink110.github.io/ink-ux-lab/?lang=zh#map/tools) | 需求澄清、对比度、走查标注与汇报 PPTX |
 | 评审前查漏 | [90 个检查项](https://ink110.github.io/ink-ux-lab/?lang=zh#checklist) | 按场景勾选，导出 Markdown 发给团队 |
 
-## 30 秒体验：放大字号后，检票口还在吗？
-
-打开[首页](https://ink110.github.io/ink-ux-lab/?lang=zh)或[车票实验](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0)，把「只放一行」切成「允许换行」，直接看关键信息会不会被裁掉。
-
-[![首页，先在车票上试试两种排版，再选择要学的内容](assets/guide.png)](https://ink110.github.io/ink-ux-lab/?lang=zh)
-
-**New here?** [Try the ticket example](https://ink110.github.io/ink-ux-lab/?lang=en) and see why a line break matters. Explore 30 experiments, 60 short lessons, 20 work tools and a 90-question checklist.
-
-## 两种设计，放在一起试
+## 换个场景，字放大后还看得见检票口吗？
 
 [把两张车票的字号调到 160%](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/type/1/0/split/160)。拖动任一滑块，两边会同时变化。先找出检票口，再试试把字放到最大。哪张票需要你多点一次？
 
@@ -101,15 +94,11 @@
 
 [![交互实验页面，可切换批量导入规则、筛选和浏览实验](assets/preview.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#labs)
 
-### 再试一道设计题
+### 把分歧发给同事
 
-**1,000 条记录里有 17 条错误。系统应该让多少条立即生效？**
+试试[统一调价，却选择部分生效](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/import/1/0)。点「模拟导入」检查是否出现两套价格。切换条件和方案后，点击实验右上角的链接图标，复制的地址会保留语言、业务条件与对比方案。表单里填写的内容不会写进链接。
 
-打开 [批量导入实验](https://ink110.github.io/ink-ux-lab/#lab/import)，先选「独立商品资料」，点击「模拟导入」。再切换到「整批统一调价」，重复一次。两次都有 983 条通过校验，但真正生效的数量不同。试着在统一调价时强制选择「部分生效」，看看会发生什么。
-
-[![导入实验展示当前方案、业务条件和验证办法](assets/import.png)](https://ink110.github.io/ink-ux-lab/#lab/import)
-
-**把分歧发给同事**　试试[统一调价，却选择部分生效](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/import/1/0)。切换条件和方案后，点击实验右上角的链接图标，复制的地址会保留语言、业务条件与对比方案。表单里填写的内容不会写进链接。
+[![批量导入的首次模拟结果，983 条生效。可以直接换成整批调价，重新模拟。](assets/import.png)](https://ink110.github.io/ink-ux-lab/?lang=zh#lab/import)
 
 ## [办公软件实验（B 端）](https://ink110.github.io/ink-ux-lab/#library/b2b)
 

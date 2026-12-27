@@ -1,7 +1,7 @@
 import { toolHeader, setupDesk, outputFeedback, present } from './work-ui.js?v=7'
 import { poster } from './previews.js?v=7'
 import { progressFile } from './progress-file.js?v=7'
-import { labs } from './content.js?v=5'
+import { labs } from './content.js?v=6'
 import { workCopy, outlines, guides } from './work-content.js?v=3'
 import { icon, colors } from './art.js?v=4'
 const esc = (s) =>
@@ -737,7 +737,7 @@ async function exportSlides(title, deck, values, example, id, t, tr, images = []
 }
 
 import { groupsAtWork } from './tool-content.js'
-import { openKit } from './tools.js?v=7'
+import { openKit } from './tools.js?v=8'
 let group = 0
 export const synonyms = {
   schedule: '延期 需求变更 日历 deadline timeline',

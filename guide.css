@@ -1,11 +1,11 @@
 /* Getting started */
-.welcome {
+:is(.welcome, .ticket-lesson) {
   position: relative;
   isolation: isolate;
   background: linear-gradient(110deg, #f9faff 3%, #f6f8ff 43%, #e9efff);
   border-bottom: 1px solid #e4e9fa;
 }
-.welcome:before {
+:is(.welcome, .ticket-lesson):before {
   content: '';
   position: absolute;
   inset: 0;
@@ -16,7 +16,7 @@
   background-size: 38px 38px;
   mask-image: linear-gradient(95deg, transparent 15%, #000 79%);
 }
-.welcome > .wrap {
+:is(.welcome, .ticket-lesson) > .wrap {
   display: grid;
   grid-template-columns: 1.12fr 1fr;
   gap: 6%;
@@ -47,6 +47,16 @@
 .guide-intro .btn {
   padding: 13px 20px;
   font-size: 15px;
+}
+.welcome .import-preview {
+  width: 100%;
+  justify-self: center;
+}
+.guide-intro h2 {
+  font-size: clamp(26px, 3.5vw, 48px);
+  line-height: 1.3;
+  letter-spacing: -0.04em;
+  margin-block: 16px;
 }
 .quick-demo {
   position: relative;
@@ -390,7 +400,7 @@ dialog .reading-source {
   margin: 8px 0 12px;
 }
 @media (max-width: 1100px) {
-  .welcome > .wrap {
+  :is(.welcome, .ticket-lesson) > .wrap {
     gap: 4%;
   }
   .questions .scrollmap {
@@ -450,12 +460,12 @@ dialog .reading-source {
   }
 }
 @media (max-width: 760px) {
-  .welcome > .wrap {
+  :is(.welcome, .ticket-lesson) > .wrap {
     grid-template-columns: minmax(0, 1fr);
     gap: 31px;
     padding-block: 32px;
   }
-  .welcome:before {
+  :is(.welcome, .ticket-lesson):before {
     mask-image: linear-gradient(transparent 12%, #000);
   }
   .guide-intro p {

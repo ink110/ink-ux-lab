@@ -268,18 +268,18 @@ html {
   );
 }
 /* Landing page */
-.welcome {
+:is(.welcome, .ticket-lesson) {
   overflow: hidden;
   background:
     radial-gradient(ellipse 47% 85% at 83% 47%, #d9e5ff 0%, #e7eeff80 70%, transparent 99%),
     linear-gradient(112deg, #fafbfe, #f2f5ff 75%, #edf2ff);
 }
-.welcome:before {
+:is(.welcome, .ticket-lesson):before {
   background-size: 46px 46px;
   opacity: 0.8;
   mask-image: linear-gradient(96deg, transparent 17%, #000 99%);
 }
-.welcome > .wrap {
+:is(.welcome, .ticket-lesson) > .wrap {
   grid-template-columns: 1.07fr 1fr;
   gap: 5%;
   padding-block: 50px 44px;
@@ -1107,7 +1107,7 @@ html {
   }
 }
 @media (max-width: 760px) {
-  .welcome > .wrap {
+  :is(.welcome, .ticket-lesson) > .wrap {
     grid-template-columns: minmax(0, 1fr);
     gap: 34px;
     padding-block: 36px;

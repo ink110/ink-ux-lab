@@ -112,18 +112,27 @@ function pathCard(row, t) {
 export function introduction(t) {
   return `<section class="welcome"><div class="wrap">
  <div class="guide-intro">
- <div class="eyebrow"><i></i>${t('免费学界面设计', 'LEARN INTERFACE DESIGN FOR FREE')}</div>
- <h1>${t('学会让 App 和网站<span>更好用</span>', 'Make apps and websites <span>easier to use</span>')}</h1>
- <p>${t('在 Ink UX Lab，你可以动手做 30 个实验，看看怎样让表单更好填、重要消息更好找，或体验设计心理学。还有 20 个实用工具，帮你检查页面、整理反馈、做汇报 PPT。', 'Try 30 interactive experiments to make forms easier to fill out and important messages easier to spot. Use 20 tools to check a page, sort feedback or build a slide deck.')}</p>
- <div class="row"><a href="#lab/type/1/0" class="btn blue">${t('进入车票实验', 'Try the ticket lab')} ${icon('arrow', 17)}</a><a class="btn" href="#work">${t('查看全部工具', 'Explore tools')}</a></div>
+ <div class="eyebrow"><i></i>${t('30 个免费交互实验', '30 FREE INTERACTIVE LABS')}</div>
+ <h1>${t('设计评审有分歧？<span>动手试一遍。</span>', 'Design debate? <span>Try both ways.</span>')}</h1>
+ <p>${t('导入 1,000 条商品资料，有 17 条缺编号。剩下 983 条能先上线吗？切换「独立商品」和「整批调价」，看看答案怎么变。', 'You import 1,000 products. With 17 IDs missing, can the other 983 go live? Switch between individual items and batch pricing to see what changes.')}</p>
+ <div class="row"><a data-open-import href="#lab/import" class="btn blue">${t('试试批量导入', 'Try bulk import')} ${icon('arrow', 17)}</a><button type="button" class="btn" data-jump-ticket>${t('试试车票排版', 'Try the ticket')}</button></div>
+ </div>
+ <section class="import-preview" aria-label="${t('批量导入预览', 'Import preview')}"></section>
+ </div></section>
+ <section class="wrap start-here"><h2>${t('你想先做什么？', 'What would you like to do?')}</h2><div class="path-row">${paths.map((row) => pathCard(row, t)).join('')}</div></section>
+ <section class="ticket-lesson"><div class="wrap">
+ <div class="guide-intro">
+ <div class="eyebrow"><i></i>${t('车票排版实验', 'TICKET DESIGN LAB')}</div>
+ <h2>${t('赶火车时，<br>最怕哪行字被截断？', 'Running late? <br>Find your gate.')}</h2>
+ <p>${t('把车票切到「允许换行」，再找找检票口。进入实验后，可以把字号拉到 160%，对照两种排版，看哪一种还能读全。', 'Try wrapping the text and look for your gate again. In the lab, enlarge the type to 160% and compare both layouts.')}</p>
+ <div class="row"><a class="btn blue ticket-link" href="#lab/type/1/0">${t('进入车票实验', 'Open ticket lab')} ${icon('arrow', 17)}</a></div>
  </div>
  <div class="quick-demo">
  <h2>${t('字放大后，你能找到检票口吗？', 'Can you find the gate with larger text?')}</h2>
  <div class="paper-stack">${pass(t, 'landing')}</div>
  <div class="choice" role="group" aria-label="${t('选择车票排版', 'Ticket layout')}"><button type="button" aria-pressed="true" data-ticket="0">${t('只放一行', 'One line')}</button><button type="button" aria-pressed="false" data-ticket="1">${t('允许换行', 'Allow wrapping')}</button></div>
  <p role="status" class="ticket-hint">${ticketMessage(false, t)}</p>
- </div></div></section>
- <section class="wrap start-here"><h2>${t('你想先做什么？', 'What would you like to do?')}</h2><div class="path-row">${paths.map((row) => pathCard(row, t)).join('')}</div></section>`
+ </div></div></section>`
 }
 function ticketMessage(wrap, t) {
   return wrap
@@ -135,11 +144,15 @@ function ticketMessage(wrap, t) {
 }
 export function initTicket(main, t) {
   const demo = main.querySelector('.quick-demo')
+  main.querySelector('[data-jump-ticket]').onclick = () => {
+    demo.scrollIntoView({ block: 'center' })
+    demo.querySelector('[aria-pressed=true]').focus({ preventScroll: true })
+  }
   for (const btn of demo.querySelectorAll('button'))
     btn.onclick = () => {
       const wrap = btn.dataset.ticket === '1'
       demo.classList.toggle('wrapped', wrap)
-      main.querySelector('.guide-intro .blue').href = '#lab/type/1/' + Number(wrap)
+      main.querySelector('.ticket-link').href = '#lab/type/1/' + Number(wrap)
       demo.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', btn === b))
       demo.querySelector('.ticket-hint').textContent = ticketMessage(wrap, t)
     }

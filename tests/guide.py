@@ -14,12 +14,17 @@ def test(page, lang, width):
     base = URL + "?lang=" + lang
     find = page.locator
     page.goto(base)
-    expect(find(".welcome h1")).to_contain_text("更好用" if lang == "zh" else "easier")
-    expect(find(".guide-intro .eyebrow")).to_contain_text("免费" if lang == "zh" else "FREE")
-    for count in ("30", "20"):
-        expect(find(".guide-intro p")).to_contain_text(count)
+    expect(find(".welcome h1")).to_contain_text("设计评审" if lang == "zh" else "Design debate")
+    expect(find(".welcome .guide-intro .eyebrow")).to_contain_text("免费" if lang == "zh" else "FREE")
+    for count in ("1,000", "17", "983"):
+        expect(find(".welcome .guide-intro p")).to_contain_text(count)
     expect(find("nav [aria-current]")).to_have_attribute("href", "#home")
-    expect(find(".import-preview")).to_have_count(0)
+    expect(find(".import-preview output")).to_have_text("983")
+    find('[data-act="preview"][data-i="1"]').click()
+    expect(find(".import-preview output")).to_have_text("0")
+    expect(find("[data-open-import]")).to_have_attribute("href", "#lab/import/1/1")
+    find('[data-act="preview"][data-i="0"]').click()
+    expect(find("[data-open-import]")).to_have_attribute("href", "#lab/import")
     assert page.url == base
     for region in ("header", "footer"):
         link = find(region + " .brand")
@@ -61,7 +66,12 @@ def test(page, lang, width):
     expect(find(".welcome h1")).to_be_in_viewport()
     find(".start-path").first.click()
     expect(find(".import-preview")).to_be_in_viewport()
-    find('.intro [href="#lab/undo"]').click()
+    find('.intro [href="#lab/import"]').click()
+    find('#sim [data-do="step"]').click()
+    expect(find(".figures b").last).to_have_text("983")
+    find('[data-act="contrast-import"]').click()
+    expect(find(".figures b").nth(1)).to_have_text("983")
+    expect(find(".figures b").last).to_have_text("0")
     expect(find("#sim")).to_be_visible()
     expect(find("nav [aria-current]")).to_have_attribute("href", "#labs")
     find("header .brand").click()
@@ -72,6 +82,8 @@ def test(page, lang, width):
         "links => links.map(a => a.hash)"
     ) == ["#labs", "#map/0", "#map/tools", "#checklist"]
     expect(find(".route-line b")).to_be_hidden()
+    find("[data-jump-ticket]").click()
+    expect(find('[data-ticket="0"]')).to_be_focused()
     for setting in (1, 0, 1):
         toggle = find(f'[data-ticket="{setting}"]')
         toggle.click()
@@ -82,7 +94,7 @@ def test(page, lang, width):
             assert find(".route-line").evaluate("e => e.scrollWidth <= e.clientWidth")
         else:
             expect(find(".route-line b")).to_be_hidden()
-    find(".guide-intro a.blue").click()
+    find(".ticket-link").click()
     expect(find(".typecard")).to_be_visible()
     find('[data-do="06"]').click()
     expect(find("#sim")).to_contain_text("正确" if lang == "zh" else "Correct")
